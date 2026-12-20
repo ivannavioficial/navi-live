@@ -1,17 +1,15 @@
 {
   "expo": {
-    "name": "navi-live-",
-    "slug": "snack-629f682e-a5a7-4a4d-8ec2-a3373d8a72e1",
+    "name": "NAVI Live",
+    "slug": "navi-live",
     "version": "1.0.0",
     "orientation": "portrait",
+    "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "ios": {
-      "supportsTablet": true
-    },
     "android": {
+      "package": "com.ivannavi.navilive",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#24170F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
