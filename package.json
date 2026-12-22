@@ -2,12 +2,20 @@
   "license": "0BSD",
   "main": "index.js",
   "dependencies": {
+<<<<<<< HEAD
     "expo": "~56.0.24",
     "expo-status-bar": "~56.0.4",
     "expo-font": "~56.0.7",
     "react": "19.2.3",
     "react-native": "0.85.3",
+=======
+>>>>>>> 2aee366 (Upgrade Expo SDK and dependencies)
     "@expo/vector-icons": "^15.0.2",
+    "expo": "^57.0.9",
+    "expo-font": "~57.0.4",
+    "expo-status-bar": "~57.0.1",
+    "react": "19.2.3",
+    "react-native": "0.86.3",
     "react-native-paper": "4.9.2"
   },
   "scripts": {

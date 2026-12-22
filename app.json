@@ -18,6 +18,9 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "description": "App social 18+ con stanze live, chat, amicizie, giochi e regali virtuali."
+    "description": "App social 18+ con stanze live, chat, amicizie, giochi e regali virtuali.",
+    "plugins": [
+      "expo-font"
+    ]
   }
 }
