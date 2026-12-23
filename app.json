@@ -21,6 +21,11 @@
     "description": "App social 18+ con stanze live, chat, amicizie, giochi e regali virtuali.",
     "plugins": [
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "6b5bcc15-849e-446d-85fd-cf6e3db7438c"
+      }
+    }
   }
 }
