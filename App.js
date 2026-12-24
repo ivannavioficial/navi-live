@@ -4,10 +4,10 @@ import {
   TextInput, StatusBar, Alert, BackHandler
 } from 'react-native';
 
-const GOLD = '#D9AD65';
-const BG = '#17100F';
-const PANEL = '#2B1D18';
-const WHITE = '#F4DFC0';
+const GOLD = '#E5BD72';
+const BG = '#090B12';
+const PANEL = '#171B2A';
+const WHITE = '#F5F1E8';
 
 const gifts = [
   { name: 'Rosa Regale', icon: '🌹', price: 50, level: 1, type: 'Romantici' },
@@ -55,7 +55,8 @@ export default function App() {
       return true;
     }
     if (page !== 'home') {
-      navigate('home');
+      setHistory([]);
+      setPage('home');
       return true;
     }
     return false;
@@ -210,6 +211,12 @@ export default function App() {
           <Text style={styles.title}>Benvenuto su NAVI Live</Text>
           <Text style={styles.description}>La tua community esclusiva 18+.</Text>
 
+          <View style={styles.hero}>
+            <Text style={styles.heroTag}>NAVI LIVE • VIP EXPERIENCE</Text>
+            <Text style={styles.heroTitle}>LA NOTTE È TUA</Text>
+            <Text style={styles.heroText}>Entra, incontra nuove persone e vivi la tua stanza live.</Text>
+          </View>
+
           <LevelPanel />
 
           <Text style={styles.section}>STANZE LIVE</Text>
@@ -247,7 +254,11 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.content}>
           <Header title="Stanza live" />
           <Text style={styles.logo}>THE <Text style={styles.gold}>GOLDEN ROOM</Text></Text>
-          <Text style={styles.description}>🥂 Benvenuti nella stanza!</Text>
+          <View style={styles.hero}>
+            <Text style={styles.heroTag}>LIVE LOUNGE • 18+</Text>
+            <Text style={styles.heroTitle}>UNA NOTTE SPECIALE</Text>
+            <Text style={styles.heroText}>Conosci i partecipanti e divertiti insieme alla community.</Text>
+          </View>
           <View style={styles.peopleGrid}>
             {people.map(p => (
               <TouchableOpacity
@@ -363,13 +374,50 @@ export default function App() {
           <Text style={styles.smallText}>Registrazione reale e verifica 18+ da collegare al server.</Text>
         </ScrollView>
       )}
+
+      {page !== 'login' && (
+        <View style={styles.navBar}>
+          {[
+            { key: 'home', icon: '⌂', label: 'HOME' },
+            { key: 'room', icon: '◉', label: 'LIVE' },
+            { key: 'chat', icon: '✉', label: 'CHAT' },
+            { key: 'gifts', icon: '♕', label: 'REGALI' },
+            { key: 'profile', icon: '●', label: 'PROFILO' }
+          ].map(item => (
+            <TouchableOpacity
+              key={item.key}
+              style={styles.navItem}
+              onPress={() => {
+                setHistory([]);
+                setPage(item.key);
+              }}
+            >
+              <Text style={[styles.navIcon, page === item.key && styles.navActive]}>
+                {item.icon}
+              </Text>
+              <Text style={[styles.navText, page === item.key && styles.navActive]}>
+                {item.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: BG },
-  content: { padding: 18, paddingBottom: 40 },
+  content: { padding: 18, paddingBottom: 110 },
+  hero: { backgroundColor: '#17172B', borderRadius: 18, padding: 20, marginVertical: 14, borderWidth: 1, borderColor: '#7658A6' },
+  heroTag: { color: '#B99AEF', fontSize: 10, fontWeight: 'bold', letterSpacing: 2, textAlign: 'center' },
+  heroTitle: { color: GOLD, fontSize: 25, fontWeight: '900', textAlign: 'center', marginVertical: 12 },
+  heroText: { color: WHITE, fontSize: 13, textAlign: 'center', lineHeight: 20 },
+  navBar: { position: 'absolute', bottom: 0, left: 0, right: 0, minHeight: 70, backgroundColor: '#101321', borderTopWidth: 1, borderTopColor: '#7658A6', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingHorizontal: 4, paddingBottom: 8, paddingTop: 6 },
+  navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  navIcon: { color: '#A99BBE', fontSize: 22, marginBottom: 3 },
+  navText: { color: '#A99BBE', fontSize: 9, fontWeight: 'bold' },
+  navActive: { color: GOLD },
   logo: { color: WHITE, fontSize: 32, fontWeight: '900', textAlign: 'center', marginTop: 16 },
   gold: { color: GOLD },
   subtitle: { color: GOLD, textAlign: 'center', fontSize: 10, letterSpacing: 2, marginVertical: 12 },
