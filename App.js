@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, StatusBar, Alert
+  TextInput, StatusBar, Alert, BackHandler
 } from 'react-native';
 
 const GOLD = '#D9AD65';
@@ -39,6 +39,35 @@ const people = [
 
 export default function App() {
   const [page, setPage] = useState('home');
+  const [history, setHistory] = useState([]);
+
+  function navigate(nextPage) {
+    if (nextPage === page) return;
+    setHistory(prev => [...prev, page]);
+    setPage(nextPage);
+  }
+
+  function goBack() {
+    if (history.length > 0) {
+      const previous = history[history.length - 1];
+      setHistory(history.slice(0, -1));
+      setPage(previous);
+      return true;
+    }
+    if (page !== 'home') {
+      navigate('home');
+      return true;
+    }
+    return false;
+  }
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => goBack()
+    );
+    return () => subscription.remove();
+  }, [page, history]);
   const [xp, setXp] = useState(0);
   const [coins, setCoins] = useState(1000);
   const [filter, setFilter] = useState('Tutti');
@@ -104,7 +133,7 @@ export default function App() {
   function Header({ title }) {
     return (
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => setPage('home')}>
+        <TouchableOpacity onPress={goBack}>
           <Text style={styles.back}>‹ Indietro</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{title}</Text>
@@ -184,7 +213,7 @@ export default function App() {
           <LevelPanel />
 
           <Text style={styles.section}>STANZE LIVE</Text>
-          <TouchableOpacity style={styles.roomCard} onPress={() => setPage('room')}>
+          <TouchableOpacity style={styles.roomCard} onPress={() => navigate('room')}>
             <Text style={styles.roomIcon}>🥂</Text>
             <View style={{ flex: 1 }}>
               <Text style={styles.roomTitle}>THE GOLDEN ROOM</Text>
@@ -194,7 +223,7 @@ export default function App() {
             <Text style={styles.arrow}>›</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.roomCard} onPress={() => setPage('room')}>
+          <TouchableOpacity style={styles.roomCard} onPress={() => navigate('room')}>
             <Text style={styles.roomIcon}>🌙</Text>
             <View style={{ flex: 1 }}>
               <Text style={styles.roomTitle}>NIGHT LOUNGE</Text>
@@ -205,11 +234,11 @@ export default function App() {
           </TouchableOpacity>
 
           <Text style={styles.section}>LA TUA COMMUNITY</Text>
-          <Button title="🎁 CATALOGO REGALI" onPress={() => setPage('gifts')} />
-          <Button title="💬 CHAT" onPress={() => setPage('chat')} />
-          <Button title="👥 AMICI" onPress={() => setPage('friends')} />
-          <Button title="👤 PROFILO" onPress={() => setPage('profile')} />
-          <Button title="ACCEDI / REGISTRATI" onPress={() => setPage('login')} secondary />
+          <Button title="🎁 CATALOGO REGALI" onPress={() => navigate('gifts')} />
+          <Button title="💬 CHAT" onPress={() => navigate('chat')} />
+          <Button title="👥 AMICI" onPress={() => navigate('friends')} />
+          <Button title="👤 PROFILO" onPress={() => navigate('profile')} />
+          <Button title="ACCEDI / REGISTRATI" onPress={() => navigate('login')} secondary />
           <Text style={styles.footer}>NAVI LIVE • SOLO MAGGIORENNI 18+</Text>
         </ScrollView>
       )}
@@ -231,9 +260,9 @@ export default function App() {
               </TouchableOpacity>
             ))}
           </View>
-          <Button title="💬 APRI CHAT" onPress={() => setPage('chat')} />
-          <Button title="🎁 INVIA REGALI" onPress={() => setPage('gifts')} />
-          <Button title="ESCI DALLA STANZA" onPress={() => setPage('home')} secondary />
+          <Button title="💬 APRI CHAT" onPress={() => navigate('chat')} />
+          <Button title="🎁 INVIA REGALI" onPress={() => navigate('gifts')} />
+          <Button title="ESCI DALLA STANZA" onPress={goBack} secondary />
         </ScrollView>
       )}
 
@@ -328,7 +357,7 @@ export default function App() {
               return;
             }
             setName(email.split('@')[0] || 'NAVI User');
-            setPage('home');
+            setHistory([]); setPage('home');
             Alert.alert('Benvenuto!', 'Accesso dimostrativo. Non è ancora un account online.');
           }} />
           <Text style={styles.smallText}>Registrazione reale e verifica 18+ da collegare al server.</Text>
