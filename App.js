@@ -76,10 +76,18 @@ export default function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState([
-    { name: 'Sofia', text: 'Ciao a tutti! ❤️' },
-    { name: 'Marco', text: 'Benvenuti nella stanza!' }
-  ]);
+  const [messages, setMessages] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [roomSearch, setRoomSearch] = useState('');
+  const [roomFilter, setRoomFilter] = useState('Tutte');
+  const [roomName, setRoomName] = useState('');
+  const [roomTopic, setRoomTopic] = useState('');
+  const [roomCapacity, setRoomCapacity] = useState(8);
+  const [roomAccess, setRoomAccess] = useState('Pubblica');
+  const [roomPassword, setRoomPassword] = useState('');
+  const [joinPassword, setJoinPassword] = useState('');
+  const [joinTarget, setJoinTarget] = useState(null);
+  const [activeRoomId, setActiveRoomId] = useState(null);
 
   const level = Math.floor(xp / 100) + 1;
   const progress = xp % 100;
@@ -112,6 +120,98 @@ export default function App() {
     }
     setCoins(coins - gift.price);
     Alert.alert('🎁 Regalo inviato!', `${gift.name} è stato inviato!`);
+  }
+
+  const activeRoom = rooms.find(r => r.id === activeRoomId);
+  const visibleRooms = rooms.filter(r =>
+    r.name.toLowerCase().includes(roomSearch.trim().toLowerCase()) &&
+    (roomFilter === 'Tutte' ||
+     (roomFilter === 'Posti liberi' && r.participants.length < r.capacity) ||
+     r.access === roomFilter)
+  );
+
+  function createRoom() {
+    const cleanName = roomName.trim();
+    if (!cleanName) {
+      Alert.alert('Nome mancante', 'Dai un nome alla tua stanza.');
+      return;
+    }
+    if (roomAccess === 'Privata' && roomPassword.trim().length < 4) {
+      Alert.alert('Password troppo corta', 'Inserisci almeno 4 caratteri.');
+      return;
+    }
+    const room = {
+      id: String(Date.now()),
+      name: cleanName,
+      topic: roomTopic.trim() || 'Una nuova serata insieme',
+      capacity: roomCapacity,
+      access: roomAccess,
+      password: roomAccess === 'Privata' ? roomPassword : '',
+      owner: name,
+      participants: [name]
+    };
+    setRooms(prev => [room, ...prev]);
+    setActiveRoomId(room.id);
+    setRoomName('');
+    setRoomTopic('');
+    setRoomCapacity(8);
+    setRoomAccess('Pubblica');
+    setRoomPassword('');
+    setHistory([]);
+    setPage('room');
+  }
+
+  function joinRoom(room) {
+    if (room.participants.includes(name)) {
+      setActiveRoomId(room.id);
+      setHistory([]);
+      setPage('room');
+      return;
+    }
+    if (room.participants.length >= room.capacity) {
+      Alert.alert('Stanza piena', 'Non ci sono più posti disponibili.');
+      return;
+    }
+    if (room.access === 'Privata') {
+      setJoinTarget(room);
+      setJoinPassword('');
+      return;
+    }
+    setRooms(prev => prev.map(r => r.id === room.id
+      ? { ...r, participants: [...r.participants, name] } : r));
+    setActiveRoomId(room.id);
+    setHistory([]);
+    setPage('room');
+  }
+
+  function confirmPrivateJoin() {
+    if (!joinTarget) return;
+    if (joinPassword !== joinTarget.password) {
+      Alert.alert('Password errata', 'Controlla la password e riprova.');
+      return;
+    }
+    const target = joinTarget;
+    setRooms(prev => prev.map(r => r.id === target.id
+      ? { ...r, participants: [...r.participants, name] } : r));
+    setActiveRoomId(target.id);
+    setJoinTarget(null);
+    setJoinPassword('');
+    setHistory([]);
+    setPage('room');
+  }
+
+  function leaveRoom() {
+    if (!activeRoomId) {
+      setPage('rooms');
+      return;
+    }
+    setRooms(prev => prev
+      .map(r => r.id === activeRoomId
+        ? { ...r, participants: r.participants.filter(p => p !== name) } : r)
+      .filter(r => r.participants.length > 0));
+    setActiveRoomId(null);
+    setHistory([]);
+    setPage('rooms');
   }
 
   function sendMessage() {
@@ -220,25 +320,9 @@ export default function App() {
           <LevelPanel />
 
           <Text style={styles.section}>STANZE LIVE</Text>
-          <TouchableOpacity style={styles.roomCard} onPress={() => navigate('room')}>
-            <Text style={styles.roomIcon}>🥂</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.roomTitle}>THE GOLDEN ROOM</Text>
-              <Text style={styles.smallText}>Musica, amicizie e divertimento</Text>
-              <Text style={styles.online}>● 6 partecipanti demo</Text>
-            </View>
-            <Text style={styles.arrow}>›</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.roomCard} onPress={() => navigate('room')}>
-            <Text style={styles.roomIcon}>🌙</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.roomTitle}>NIGHT LOUNGE</Text>
-              <Text style={styles.smallText}>Una serata tutta da vivere</Text>
-              <Text style={styles.online}>● 4 partecipanti demo</Text>
-            </View>
-            <Text style={styles.arrow}>›</Text>
-          </TouchableOpacity>
+          <Text style={styles.smallText}>Scopri le stanze oppure creane una tutta tua.</Text>
+          <Button title="🔎 CERCA E SCOPRI LE STANZE" onPress={() => navigate('rooms')} />
+          <Button title="＋ CREA LA TUA STANZA" onPress={() => navigate('createRoom')} secondary />
 
           <Text style={styles.section}>LA TUA COMMUNITY</Text>
           <Button title="🎁 CATALOGO REGALI" onPress={() => navigate('gifts')} />
@@ -250,31 +334,116 @@ export default function App() {
         </ScrollView>
       )}
 
-      {page === 'room' && (
+      {page === 'rooms' && (
         <ScrollView contentContainerStyle={styles.content}>
-          <Header title="Stanza live" />
-          <Text style={styles.logo}>THE <Text style={styles.gold}>GOLDEN ROOM</Text></Text>
-          <View style={styles.hero}>
-            <Text style={styles.heroTag}>LIVE LOUNGE • 18+</Text>
-            <Text style={styles.heroTitle}>UNA NOTTE SPECIALE</Text>
-            <Text style={styles.heroText}>Conosci i partecipanti e divertiti insieme alla community.</Text>
-          </View>
-          <View style={styles.peopleGrid}>
-            {people.map(p => (
-              <TouchableOpacity
-                key={p.name}
-                style={styles.person}
-                onPress={() => Alert.alert(p.name, 'Profilo dimostrativo')}
-              >
-                <Text style={styles.avatar}>{p.icon}</Text>
-                <Text style={styles.personName}>{p.name}</Text>
+          <Header title="Esplora le stanze" />
+          <Text style={styles.logo}>NAVI <Text style={styles.gold}>ROOMS</Text></Text>
+          <Text style={styles.description}>Cerca una stanza e controlla i posti disponibili.</Text>
+          <TextInput style={styles.input} placeholder="Cerca per nome..." placeholderTextColor="#A99582" value={roomSearch} onChangeText={setRoomSearch} />
+          <View style={styles.filterRow}>
+            {['Tutte', 'Posti liberi', 'Pubblica', 'Privata'].map(v => (
+              <TouchableOpacity key={v} onPress={() => setRoomFilter(v)} style={[styles.filter, roomFilter === v && styles.activeFilter]}>
+                <Text style={styles.filterText}>{v}</Text>
               </TouchableOpacity>
             ))}
           </View>
-          <Button title="💬 APRI CHAT" onPress={() => navigate('chat')} />
-          <Button title="🎁 INVIA REGALI" onPress={() => navigate('gifts')} />
-          <Button title="ESCI DALLA STANZA" onPress={goBack} secondary />
+          <Button title="＋ CREA UNA STANZA" onPress={() => navigate('createRoom')} />
+          {visibleRooms.length === 0 ? (
+            <View style={styles.panel}>
+              <Text style={styles.roomIcon}>🥂</Text>
+              <Text style={styles.roomTitle}>Nessuna stanza disponibile</Text>
+              <Text style={styles.smallText}>Crea tu la prima stanza oppure modifica la ricerca.</Text>
+            </View>
+          ) : visibleRooms.map(r => (
+            <TouchableOpacity key={r.id} style={styles.roomCard} onPress={() => joinRoom(r)}>
+              <Text style={styles.roomIcon}>🥂</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.roomTitle}>{r.name}</Text>
+                <Text style={styles.smallText}>{r.topic}</Text>
+                <Text style={styles.online}>● {r.participants.length}/{r.capacity} persone • {r.capacity-r.participants.length} posti liberi</Text>
+                <Text style={styles.smallText}>{r.access === 'Privata' ? '🔒 Privata' : '🌐 Pubblica'} • Creatore: {r.owner}</Text>
+              </View>
+              <Text style={styles.arrow}>›</Text>
+            </TouchableOpacity>
+          ))}
+          <Text style={styles.smallText}>Demo locale: per condividere le stanze tra telefoni servirà il server online.</Text>
         </ScrollView>
+      )}
+
+      {page === 'createRoom' && (
+        <ScrollView contentContainerStyle={styles.content}>
+          <Header title="Crea una stanza" />
+          <Text style={styles.logo}>NUOVA <Text style={styles.gold}>STANZA</Text></Text>
+          <Text style={styles.description}>Personalizza la tua stanza live.</Text>
+          <Text style={styles.fieldLabel}>NOME DELLA STANZA</Text>
+          <TextInput style={styles.input} placeholder="Es. Golden Lounge" placeholderTextColor="#A99582" value={roomName} onChangeText={setRoomName} maxLength={32} />
+          <Text style={styles.fieldLabel}>DESCRIZIONE</Text>
+          <TextInput style={styles.input} placeholder="Di cosa parlerete?" placeholderTextColor="#A99582" value={roomTopic} onChangeText={setRoomTopic} maxLength={80} />
+          <Text style={styles.fieldLabel}>CAPIENZA MASSIMA</Text>
+          <View style={styles.filterRow}>
+            {[4, 8, 12, 20].map(n => (
+              <TouchableOpacity key={n} onPress={() => setRoomCapacity(n)} style={[styles.filter, roomCapacity === n && styles.activeFilter]}>
+                <Text style={styles.filterText}>{n} persone</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <Text style={styles.fieldLabel}>TIPO DI ACCESSO</Text>
+          <View style={styles.filterRow}>
+            {['Pubblica', 'Privata'].map(v => (
+              <TouchableOpacity key={v} onPress={() => setRoomAccess(v)} style={[styles.filter, roomAccess === v && styles.activeFilter]}>
+                <Text style={styles.filterText}>{v}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          {roomAccess === 'Privata' && (
+            <TextInput style={styles.input} placeholder="Password (almeno 4 caratteri)" placeholderTextColor="#A99582" value={roomPassword} onChangeText={setRoomPassword} secureTextEntry />
+          )}
+          <Button title="🥂 CREA E ENTRA" onPress={createRoom} />
+          <Text style={styles.smallText}>Questa versione salva le stanze solo sul dispositivo.</Text>
+        </ScrollView>
+      )}
+
+      {page === 'room' && (
+        <ScrollView contentContainerStyle={styles.content}>
+          <Header title="Stanza live" />
+          {activeRoom ? (
+            <>
+              <Text style={styles.logo}>{activeRoom.name}</Text>
+              <View style={styles.hero}>
+                <Text style={styles.heroTag}>NAVI LIVE • 18+ • {activeRoom.access.toUpperCase()}</Text>
+                <Text style={styles.heroTitle}>{activeRoom.topic}</Text>
+                <Text style={styles.heroText}>{activeRoom.participants.length} di {activeRoom.capacity} partecipanti</Text>
+              </View>
+              <Text style={styles.section}>PARTECIPANTI</Text>
+              <View style={styles.peopleGrid}>
+                {activeRoom.participants.map((person, i) => (
+                  <View key={person + i} style={styles.person}>
+                    <Text style={styles.avatar}>👤</Text>
+                    <Text style={styles.personName}>{person}</Text>
+                    {person === activeRoom.owner && <Text style={styles.smallText}>Creatore</Text>}
+                  </View>
+                ))}
+              </View>
+              <Button title="💬 APRI CHAT" onPress={() => navigate('chat')} />
+              <Button title="🎁 REGALI" onPress={() => navigate('gifts')} />
+              <Button title="ESCI DALLA STANZA" onPress={leaveRoom} secondary />
+            </>
+          ) : (
+            <Button title="TORNA ALLE STANZE" onPress={() => navigate('rooms')} />
+          )}
+        </ScrollView>
+      )}
+
+      {joinTarget && (
+        <View style={styles.joinOverlay}>
+          <View style={styles.panel}>
+            <Text style={styles.goldTitle}>STANZA PRIVATA</Text>
+            <Text style={styles.description}>{joinTarget.name}</Text>
+            <TextInput style={styles.input} placeholder="Inserisci la password" placeholderTextColor="#A99582" secureTextEntry value={joinPassword} onChangeText={setJoinPassword} />
+            <Button title="ENTRA" onPress={confirmPrivateJoin} />
+            <Button title="ANNULLA" secondary onPress={() => setJoinTarget(null)} />
+          </View>
+        </View>
       )}
 
       {page === 'gifts' && (
@@ -379,7 +548,7 @@ export default function App() {
         <View style={styles.navBar}>
           {[
             { key: 'home', icon: '⌂', label: 'HOME' },
-            { key: 'room', icon: '◉', label: 'LIVE' },
+            { key: 'rooms', icon: '◉', label: 'LIVE' },
             { key: 'chat', icon: '✉', label: 'CHAT' },
             { key: 'gifts', icon: '♕', label: 'REGALI' },
             { key: 'profile', icon: '●', label: 'PROFILO' }
@@ -424,6 +593,8 @@ const styles = StyleSheet.create({
   title: { color: WHITE, fontSize: 23, fontWeight: 'bold', textAlign: 'center', marginVertical: 14 },
   description: { color: '#D5C2AF', textAlign: 'center', marginBottom: 15 },
   section: { color: GOLD, fontWeight: 'bold', fontSize: 15, marginTop: 20, marginBottom: 12 },
+  fieldLabel: { color: GOLD, fontSize: 11, fontWeight: 'bold', marginTop: 12, marginLeft: 5 },
+  joinOverlay: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: '#000000DD', justifyContent: 'center', padding: 20 },
   panel: { backgroundColor: PANEL, borderRadius: 16, padding: 16, marginVertical: 12, borderWidth: 1, borderColor: '#80552D' },
   goldTitle: { color: GOLD, fontWeight: 'bold', textAlign: 'center' },
   levelNumber: { color: WHITE, fontSize: 25, fontWeight: 'bold', textAlign: 'center', margin: 8 },
