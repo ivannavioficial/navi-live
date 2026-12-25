@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity,
+  View, Text, Image, StyleSheet, ScrollView, TouchableOpacity,
   TextInput, StatusBar, Alert, BackHandler
 } from 'react-native';
 
@@ -324,14 +324,22 @@ export default function App() {
             <Text style={styles.homeHeroTitle}>SCOPRI. INCONTRA.{ '\n' }GIOCA.</Text>
             <Text style={styles.homeHeroCopy}>Nuove persone, nuove emozioni.{ '\n' }La tua serata comincia qui.</Text>
             <View style={styles.heroPeople}>
-              <View style={styles.heroPersonFemale}>
-                <Text style={styles.heroPersonEmoji}>👩🏻‍🦰</Text>
-                <Text style={styles.heroPersonLabel}>LEI</Text>
+              <View style={styles.heroPortraitWrap}>
+                <Image
+                  source={{ uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&auto=format&fit=crop&q=85' }}
+                  style={styles.heroPortraitImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.heroPortraitLabel}><Text style={styles.heroPersonLabel}>LEI</Text></View>
               </View>
               <View style={styles.heroAnd}>&</View>
-              <View style={styles.heroPersonMale}>
-                <Text style={styles.heroPersonEmoji}>🧔🏻</Text>
-                <Text style={styles.heroPersonLabel}>LUI</Text>
+              <View style={styles.heroPortraitWrap}>
+                <Image
+                  source={{ uri: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&auto=format&fit=crop&q=85' }}
+                  style={styles.heroPortraitImage}
+                  resizeMode="cover"
+                />
+                <View style={styles.heroPortraitLabel}><Text style={styles.heroPersonLabel}>LUI</Text></View>
               </View>
             </View>
             <TouchableOpacity style={styles.heroCta} onPress={() => navigate('rooms')}>
@@ -632,7 +640,7 @@ export default function App() {
       )}
 
       {page !== 'login' && (
-        <View style={styles.navBar}>
+        <View style={[styles.navBar, page === 'home' && styles.homeNavBar]}>
           {[
             { key: 'home', icon: '⌂', label: 'HOME' },
             { key: 'rooms', icon: '◉', label: 'LIVE' },
@@ -678,9 +686,9 @@ const styles = StyleSheet.create({
   homeHeroTitle: { color: '#382B3D', fontSize: 27, lineHeight: 31, fontWeight: '900', textAlign: 'center', letterSpacing: 0.5, marginTop: 9 },
   homeHeroCopy: { color: '#705F56', fontSize: 12, textAlign: 'center', lineHeight: 18, marginTop: 6 },
   heroPeople: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 5, marginBottom: 10 },
-  heroPersonFemale: { width: 104, height: 116, borderRadius: 22, backgroundColor: '#E8C9C1', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#D4AAA0' },
-  heroPersonMale: { width: 104, height: 116, borderRadius: 22, backgroundColor: '#D6D1DA', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#B8AEBF' },
-  heroPersonEmoji: { fontSize: 62 },
+  heroPortraitWrap: { width: 112, height: 132, borderRadius: 22, overflow: 'hidden', backgroundColor: '#E7D8C8', borderWidth: 2, borderColor: '#F9F1E5', elevation: 5 },
+  heroPortraitImage: { width: '100%', height: '100%' },
+  heroPortraitLabel: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#2F2638CC', paddingVertical: 6, alignItems: 'center' },
   heroPersonLabel: { color: '#695A5C', fontSize: 8, fontWeight: '900', letterSpacing: 2, marginTop: 2 },
   heroAnd: { color: '#A47B4B', fontSize: 20, fontWeight: '900', marginHorizontal: 10 },
   heroCta: { backgroundColor: '#765A78', borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 2 },
@@ -731,6 +739,9 @@ const styles = StyleSheet.create({
   heroTitle: { color: GOLD, fontSize: 25, fontWeight: '900', textAlign: 'center', marginVertical: 12 },
   heroText: { color: WHITE, fontSize: 13, textAlign: 'center', lineHeight: 20 },
   navBar: { position: 'absolute', bottom: 0, left: 0, right: 0, minHeight: 70, backgroundColor: '#101321', borderTopWidth: 1, borderTopColor: '#7658A6', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingHorizontal: 4, paddingBottom: 8, paddingTop: 6 },
+  homeNavBar: { backgroundColor: '#FFFDF9', borderTopColor: '#E8DCCB', borderTopWidth: 1, elevation: 12 },
+  homeNavIcon: { color: '#A18B77' },
+  homeNavText: { color: '#A18B77' },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   navIcon: { color: '#A99BBE', fontSize: 22, marginBottom: 3 },
   navText: { color: '#A99BBE', fontSize: 9, fontWeight: 'bold' },
