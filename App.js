@@ -8,6 +8,7 @@ const GOLD = '#E5BD72';
 const BG = '#090B12';
 const PANEL = '#171B2A';
 const WHITE = '#F5F1E8';
+const HOME_BG = '#F7F1E8';
 
 const gifts = [
   { name: 'Rosa Regale', icon: '🌹', price: 50, level: 1, type: 'Romantici' },
@@ -302,35 +303,121 @@ export default function App() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={BG} />
+      <StatusBar barStyle={page === 'home' ? 'dark-content' : 'light-content'} backgroundColor={page === 'home' ? '#F7F1E8' : BG} />
 
       {page === 'home' && (
-        <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.logo}>NAVI <Text style={styles.gold}>LIVE</Text></Text>
-          <Text style={styles.subtitle}>INCONTRI • AMICIZIE • DIVERTIMENTO</Text>
-          <Text style={styles.title}>Benvenuto su NAVI Live</Text>
-          <Text style={styles.description}>La tua community esclusiva 18+.</Text>
-
-          <View style={styles.hero}>
-            <Text style={styles.heroTag}>NAVI LIVE • VIP EXPERIENCE</Text>
-            <Text style={styles.heroTitle}>LA NOTTE È TUA</Text>
-            <Text style={styles.heroText}>Entra, incontra nuove persone e vivi la tua stanza live.</Text>
+        <ScrollView style={styles.homeScreen} contentContainerStyle={styles.homeContent}>
+          <View style={styles.homeTop}>
+            <View>
+              <Text style={styles.homeLogo}>NAVI <Text style={styles.homeGold}>LIVE</Text></Text>
+              <Text style={styles.homeEyebrow}>LA COMMUNITY 18+</Text>
+            </View>
+            <TouchableOpacity style={styles.coinPill} onPress={() => navigate('profile')}>
+              <Text style={styles.coinText}>🪙 {coins}</Text>
+              <Text style={styles.coinLevel}>LIV. {level}</Text>
+            </TouchableOpacity>
           </View>
 
-          <LevelPanel />
+          <View style={styles.homeHero}>
+            <View style={styles.heroGlow} />
+            <Text style={styles.heroKicker}>BENVENUTO NEL MONDO NAVI</Text>
+            <Text style={styles.homeHeroTitle}>SCOPRI. INCONTRA.{ '\n' }GIOCA.</Text>
+            <Text style={styles.homeHeroCopy}>Nuove persone, nuove emozioni.{ '\n' }La tua serata comincia qui.</Text>
+            <View style={styles.heroPeople}>
+              <View style={styles.heroPersonFemale}>
+                <Text style={styles.heroPersonEmoji}>👩🏻‍🦰</Text>
+                <Text style={styles.heroPersonLabel}>LEI</Text>
+              </View>
+              <View style={styles.heroAnd}>&</View>
+              <View style={styles.heroPersonMale}>
+                <Text style={styles.heroPersonEmoji}>🧔🏻</Text>
+                <Text style={styles.heroPersonLabel}>LUI</Text>
+              </View>
+            </View>
+            <TouchableOpacity style={styles.heroCta} onPress={() => navigate('rooms')}>
+              <Text style={styles.heroCtaText}>ENTRA NELLE STANZE  ›</Text>
+            </TouchableOpacity>
+            <Text style={styles.heroFoot}>UNISCITI ALLA COMMUNITY • SOLO 18+</Text>
+          </View>
 
-          <Text style={styles.section}>STANZE LIVE</Text>
-          <Text style={styles.smallText}>Scopri le stanze oppure creane una tutta tua.</Text>
-          <Button title="🔎 CERCA E SCOPRI LE STANZE" onPress={() => navigate('rooms')} />
-          <Button title="＋ CREA LA TUA STANZA" onPress={() => navigate('createRoom')} secondary />
+          <View style={styles.homeSectionHead}>
+            <View>
+              <Text style={styles.homeSectionTitle}>Stanze Live</Text>
+              <Text style={styles.homeSectionSub}>Incontri in tempo reale</Text>
+            </View>
+            <TouchableOpacity onPress={() => navigate('rooms')}>
+              <Text style={styles.homeSeeAll}>VEDI TUTTE  ›</Text>
+            </TouchableOpacity>
+          </View>
 
-          <Text style={styles.section}>LA TUA COMMUNITY</Text>
-          <Button title="🎁 CATALOGO REGALI" onPress={() => navigate('gifts')} />
-          <Button title="💬 CHAT" onPress={() => navigate('chat')} />
-          <Button title="👥 AMICI" onPress={() => navigate('friends')} />
-          <Button title="👤 PROFILO" onPress={() => navigate('profile')} />
-          <Button title="ACCEDI / REGISTRATI" onPress={() => navigate('login')} secondary />
-          <Text style={styles.footer}>NAVI LIVE • SOLO MAGGIORENNI 18+</Text>
+          {visibleRooms.length === 0 ? (
+            <TouchableOpacity style={styles.emptyLiveCard} onPress={() => navigate('createRoom')}>
+              <View style={styles.emptyLiveIcon}><Text style={styles.emptyLiveEmoji}>🥂</Text></View>
+              <View style={styles.emptyLiveTextWrap}>
+                <Text style={styles.emptyLiveTitle}>La prima stanza può essere la tua</Text>
+                <Text style={styles.emptyLiveSub}>Crea una lounge e invita la community.</Text>
+              </View>
+              <Text style={styles.homeArrow}>＋</Text>
+            </TouchableOpacity>
+          ) : visibleRooms.slice(0, 3).map(r => (
+            <TouchableOpacity key={r.id} style={styles.liveRoomCard} onPress={() => joinRoom(r)}>
+              <View style={styles.liveRoomIcon}><Text style={styles.liveRoomEmoji}>🥂</Text></View>
+              <View style={styles.liveRoomInfo}>
+                <Text style={styles.liveRoomName}>{r.name}</Text>
+                <Text style={styles.liveRoomTopic}>{r.topic}</Text>
+                <Text style={styles.liveRoomOnline}>● {r.participants.length}/{r.capacity} online  ·  {r.capacity-r.participants.length} posti liberi</Text>
+              </View>
+              <Text style={styles.homeArrow}>›</Text>
+            </TouchableOpacity>
+          ))}
+
+          <View style={styles.homeSectionHead}>
+            <View>
+              <Text style={styles.homeSectionTitle}>Il gioco protagonista</Text>
+              <Text style={styles.homeSectionSub}>Lasciati sorprendere dalla bottiglia</Text>
+            </View>
+          </View>
+          <TouchableOpacity style={styles.bottleFeature} onPress={() => Alert.alert('Gioco della bottiglia', 'La sezione gioco sarà attivata nel prossimo aggiornamento.')}>
+            <View style={styles.bottleOrb}><Text style={styles.bottleEmoji}>🍾</Text></View>
+            <View style={styles.bottleFeatureText}>
+              <Text style={styles.bottleTag}>NAVI ORIGINAL</Text>
+              <Text style={styles.bottleTitle}>GIOCO DELLA BOTTIGLIA</Text>
+              <Text style={styles.bottleCopy}>Gira la bottiglia. Scopri chi incontrerai.</Text>
+              <Text style={styles.bottleLink}>ENTRA NEL GIOCO  ›</Text>
+            </View>
+          </TouchableOpacity>
+
+          <Text style={styles.homeSectionTitle}>Esplora NAVI</Text>
+          <Text style={styles.homeSectionSub}>Tutto quello che ami, in un solo posto.</Text>
+          <View style={styles.quickGrid}>
+            <TouchableOpacity style={styles.quickTile} onPress={() => navigate('gifts')}>
+              <Text style={styles.quickEmoji}>🎁</Text><Text style={styles.quickTitle}>Regali</Text><Text style={styles.quickSub}>Sorprendi qualcuno</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.quickTile} onPress={() => Alert.alert('NAVI Music', 'La musica nelle stanze arriverà in un prossimo aggiornamento.')}>
+              <Text style={styles.quickEmoji}>🎵</Text><Text style={styles.quickTitle}>Musica</Text><Text style={styles.quickSub}>Dedica una canzone</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.quickTile} onPress={() => Alert.alert('NAVI VIP', 'L’area VIP sarà attivata in un prossimo aggiornamento.')}>
+              <Text style={styles.quickEmoji}>👑</Text><Text style={styles.quickTitle}>VIP</Text><Text style={styles.quickSub}>Vivi il lusso</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.quickTile} onPress={() => Alert.alert('NAVI Games', 'Altri giochi arriveranno presto.')}>
+              <Text style={styles.quickEmoji}>🎮</Text><Text style={styles.quickTitle}>Giochi</Text><Text style={styles.quickSub}>Divertiti insieme</Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity style={styles.createRoomCta} onPress={() => navigate('createRoom')}>
+            <Text style={styles.createRoomIcon}>＋</Text>
+            <View style={{flex:1}}>
+              <Text style={styles.createRoomTitle}>Crea la tua stanza</Text>
+              <Text style={styles.createRoomSub}>Scegli il tema e apri le porte agli altri.</Text>
+            </View>
+            <Text style={styles.homeArrow}>›</Text>
+          </TouchableOpacity>
+
+          <View style={styles.homeFooter}>
+            <Text style={styles.homeFooterLogo}>NAVI LIVE</Text>
+            <Text style={styles.homeFooterCopy}>INCONTRI • AMICIZIE • EMOZIONI</Text>
+            <Text style={styles.homeFooterCopy}>SOLO MAGGIORENNI 18+</Text>
+          </View>
         </ScrollView>
       )}
 
@@ -576,6 +663,67 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  homeScreen: { flex: 1, backgroundColor: HOME_BG },
+  homeContent: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 112 },
+  homeTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
+  homeLogo: { color: '#30263A', fontSize: 25, fontWeight: '900', letterSpacing: 1 },
+  homeGold: { color: '#B88A4A' },
+  homeEyebrow: { color: '#9B8061', fontSize: 9, letterSpacing: 2, marginTop: 2, fontWeight: '700' },
+  coinPill: { backgroundColor: '#FFFDF9', borderRadius: 18, borderWidth: 1, borderColor: '#E8D9C2', paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center' },
+  coinText: { color: '#73552F', fontSize: 12, fontWeight: '800' },
+  coinLevel: { color: '#9A8A79', fontSize: 8, marginTop: 2, letterSpacing: 1 },
+  homeHero: { backgroundColor: '#E9DFD1', borderRadius: 25, padding: 19, paddingTop: 22, marginBottom: 24, overflow: 'hidden', borderWidth: 1, borderColor: '#D9C6A9' },
+  heroGlow: { position: 'absolute', width: 230, height: 230, borderRadius: 115, backgroundColor: '#F6EEE3', top: 35, left: '22%', opacity: 0.9 },
+  heroKicker: { color: '#8C6D4A', fontSize: 9, fontWeight: '800', letterSpacing: 2, textAlign: 'center' },
+  homeHeroTitle: { color: '#382B3D', fontSize: 27, lineHeight: 31, fontWeight: '900', textAlign: 'center', letterSpacing: 0.5, marginTop: 9 },
+  homeHeroCopy: { color: '#705F56', fontSize: 12, textAlign: 'center', lineHeight: 18, marginTop: 6 },
+  heroPeople: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: 5, marginBottom: 10 },
+  heroPersonFemale: { width: 104, height: 116, borderRadius: 22, backgroundColor: '#E8C9C1', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#D4AAA0' },
+  heroPersonMale: { width: 104, height: 116, borderRadius: 22, backgroundColor: '#D6D1DA', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#B8AEBF' },
+  heroPersonEmoji: { fontSize: 62 },
+  heroPersonLabel: { color: '#695A5C', fontSize: 8, fontWeight: '900', letterSpacing: 2, marginTop: 2 },
+  heroAnd: { color: '#A47B4B', fontSize: 20, fontWeight: '900', marginHorizontal: 10 },
+  heroCta: { backgroundColor: '#765A78', borderRadius: 14, paddingVertical: 14, alignItems: 'center', marginTop: 2 },
+  heroCtaText: { color: '#FFFDF8', fontSize: 11, fontWeight: '900', letterSpacing: 1 },
+  heroFoot: { color: '#927D69', fontSize: 8, textAlign: 'center', letterSpacing: 1.5, marginTop: 10 },
+  homeSectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11, marginTop: 2 },
+  homeSectionTitle: { color: '#382E3C', fontSize: 19, fontWeight: '900', marginTop: 3 },
+  homeSectionSub: { color: '#958474', fontSize: 11, marginTop: 3, marginBottom: 11 },
+  homeSeeAll: { color: '#8A6A8C', fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
+  emptyLiveCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFDF9', borderRadius: 18, padding: 13, borderWidth: 1, borderColor: '#E9DDCC', marginBottom: 22 },
+  emptyLiveIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: '#F2E6D6', alignItems: 'center', justifyContent: 'center' },
+  emptyLiveEmoji: { fontSize: 28 },
+  emptyLiveTextWrap: { flex: 1, marginLeft: 12 },
+  emptyLiveTitle: { color: '#453749', fontSize: 12, fontWeight: '800' },
+  emptyLiveSub: { color: '#988777', fontSize: 10, marginTop: 4 },
+  homeArrow: { color: '#A88352', fontSize: 25, paddingHorizontal: 4 },
+  liveRoomCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFDF9', borderRadius: 17, padding: 12, marginBottom: 9, borderWidth: 1, borderColor: '#E9DDCC' },
+  liveRoomIcon: { width: 52, height: 52, borderRadius: 15, backgroundColor: '#F1E4D1', alignItems: 'center', justifyContent: 'center' },
+  liveRoomEmoji: { fontSize: 28 },
+  liveRoomInfo: { flex: 1, marginLeft: 11 },
+  liveRoomName: { color: '#423448', fontSize: 13, fontWeight: '900' },
+  liveRoomTopic: { color: '#938273', fontSize: 10, marginTop: 3 },
+  liveRoomOnline: { color: '#638D70', fontSize: 9, marginTop: 5, fontWeight: '700' },
+  bottleFeature: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#E7DDEB', borderRadius: 20, padding: 14, marginBottom: 23, borderWidth: 1, borderColor: '#D2C1D8' },
+  bottleOrb: { width: 86, height: 100, borderRadius: 18, backgroundColor: '#F6EFF7', alignItems: 'center', justifyContent: 'center' },
+  bottleEmoji: { fontSize: 57 },
+  bottleFeatureText: { flex: 1, marginLeft: 13 },
+  bottleTag: { color: '#96769B', fontSize: 8, fontWeight: '900', letterSpacing: 2 },
+  bottleTitle: { color: '#49384F', fontSize: 14, fontWeight: '900', marginTop: 5 },
+  bottleCopy: { color: '#806E83', fontSize: 10, marginTop: 5, lineHeight: 15 },
+  bottleLink: { color: '#765A78', fontSize: 9, fontWeight: '900', marginTop: 10, letterSpacing: 0.5 },
+  quickGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginTop: 2, marginBottom: 18 },
+  quickTile: { width: '48%', backgroundColor: '#FFFDF9', borderRadius: 17, padding: 13, marginBottom: 10, borderWidth: 1, borderColor: '#E9DDCC' },
+  quickEmoji: { fontSize: 26 },
+  quickTitle: { color: '#46374A', fontSize: 13, fontWeight: '900', marginTop: 8 },
+  quickSub: { color: '#9A8979', fontSize: 9, marginTop: 3 },
+  createRoomCta: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F0E4D1', borderRadius: 17, padding: 14, borderWidth: 1, borderColor: '#E1CFB3' },
+  createRoomIcon: { color: '#977344', fontSize: 25, fontWeight: '400', marginRight: 12 },
+  createRoomTitle: { color: '#514035', fontSize: 13, fontWeight: '900' },
+  createRoomSub: { color: '#927F6B', fontSize: 10, marginTop: 3 },
+  homeFooter: { alignItems: 'center', marginTop: 25, marginBottom: 4 },
+  homeFooterLogo: { color: '#79617C', fontSize: 14, fontWeight: '900', letterSpacing: 3 },
+  homeFooterCopy: { color: '#B09E8C', fontSize: 8, letterSpacing: 1.4, marginTop: 5 },
   container: { flex: 1, backgroundColor: BG },
   content: { padding: 18, paddingBottom: 110 },
   hero: { backgroundColor: '#17172B', borderRadius: 18, padding: 20, marginVertical: 14, borderWidth: 1, borderColor: '#7658A6' },
