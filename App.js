@@ -656,10 +656,10 @@ export default function App() {
                 setPage(item.key);
               }}
             >
-              <Text style={[styles.navIcon, page === item.key && styles.navActive]}>
+              <Text style={[styles.navIcon, page === item.key && styles.navActive, page === 'home' && styles.homeNavIcon, page === 'home' && page === item.key && styles.homeNavSelected]}>
                 {item.icon}
               </Text>
-              <Text style={[styles.navText, page === item.key && styles.navActive]}>
+              <Text style={[styles.navText, page === item.key && styles.navActive, page === 'home' && styles.homeNavText, page === 'home' && page === item.key && styles.homeNavSelected]}>
                 {item.label}
               </Text>
             </TouchableOpacity>
@@ -742,6 +742,7 @@ const styles = StyleSheet.create({
   homeNavBar: { backgroundColor: '#FFFDF9', borderTopColor: '#E8DCCB', borderTopWidth: 1, elevation: 12 },
   homeNavIcon: { color: '#A18B77' },
   homeNavText: { color: '#A18B77' },
+  homeNavSelected: { color: '#765A78', fontWeight: '900' },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   navIcon: { color: '#A99BBE', fontSize: 22, marginBottom: 3 },
   navText: { color: '#A99BBE', fontSize: 9, fontWeight: 'bold' },
