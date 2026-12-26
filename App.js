@@ -320,32 +320,32 @@ export default function App() {
 
           <View style={styles.homeHero}>
             <View style={styles.heroGlow} />
-            <Text style={styles.heroKicker}>BENVENUTO NEL MONDO NAVI</Text>
-            <Text style={styles.homeHeroTitle}>SCOPRI. INCONTRA.{ '\n' }GIOCA.</Text>
-            <Text style={styles.homeHeroCopy}>Nuove persone, nuove emozioni.{ '\n' }La tua serata comincia qui.</Text>
+            <Text style={styles.heroKicker}>NAVI LIVE • VIP LOUNGE • 18+</Text>
             <View style={styles.heroPeople}>
               <View style={styles.heroPortraitWrap}>
                 <Image
-                  source={{ uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&auto=format&fit=crop&q=85' }}
+                  source={{ uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700&auto=format&fit=crop&q=90' }}
                   style={styles.heroPortraitImage}
                   resizeMode="cover"
                 />
                 <View style={styles.heroPortraitLabel}><Text style={styles.heroPersonLabel}>LEI</Text></View>
               </View>
-              <View style={styles.heroAnd}>&</View>
+              <View style={styles.heroAnd}>✦</View>
               <View style={styles.heroPortraitWrap}>
                 <Image
-                  source={{ uri: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&auto=format&fit=crop&q=85' }}
+                  source={{ uri: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=700&auto=format&fit=crop&q=90' }}
                   style={styles.heroPortraitImage}
                   resizeMode="cover"
                 />
                 <View style={styles.heroPortraitLabel}><Text style={styles.heroPersonLabel}>LUI</Text></View>
               </View>
             </View>
+            <Text style={styles.homeHeroTitle}>LA NOTTE È TUA</Text>
+            <Text style={styles.homeHeroCopy}>Entra nella lounge. Incontra nuove persone, condividi emozioni e vivi la serata.</Text>
             <TouchableOpacity style={styles.heroCta} onPress={() => navigate('rooms')}>
-              <Text style={styles.heroCtaText}>ENTRA NELLE STANZE  ›</Text>
+              <Text style={styles.heroCtaText}>ENTRA NELLA LOUNGE  ›</Text>
             </TouchableOpacity>
-            <Text style={styles.heroFoot}>UNISCITI ALLA COMMUNITY • SOLO 18+</Text>
+            <Text style={styles.heroFoot}>UN MONDO RISERVATO AI MAGGIORENNI</Text>
           </View>
 
           <View style={styles.homeSectionHead}>
@@ -381,8 +381,8 @@ export default function App() {
 
           <View style={styles.homeSectionHead}>
             <View>
-              <Text style={styles.homeSectionTitle}>Il gioco protagonista</Text>
-              <Text style={styles.homeSectionSub}>Lasciati sorprendere dalla bottiglia</Text>
+              <Text style={styles.homeSectionTitle}>Gioco della bottiglia</Text>
+              <Text style={styles.homeSectionSub}>La sfida che accende la lounge</Text>
             </View>
           </View>
           <TouchableOpacity style={styles.bottleFeature} onPress={() => Alert.alert('Gioco della bottiglia', 'La sezione gioco sarà attivata nel prossimo aggiornamento.')}>
@@ -391,12 +391,12 @@ export default function App() {
               <Text style={styles.bottleTag}>NAVI ORIGINAL</Text>
               <Text style={styles.bottleTitle}>GIOCO DELLA BOTTIGLIA</Text>
               <Text style={styles.bottleCopy}>Gira la bottiglia. Scopri chi incontrerai.</Text>
-              <Text style={styles.bottleLink}>ENTRA NEL GIOCO  ›</Text>
+              <Text style={styles.bottleLink}>GIOCA ORA  ›</Text>
             </View>
           </TouchableOpacity>
 
-          <Text style={styles.homeSectionTitle}>Esplora NAVI</Text>
-          <Text style={styles.homeSectionSub}>Tutto quello che ami, in un solo posto.</Text>
+          <Text style={styles.homeSectionTitle}>SCOPRI NAVI LIVE</Text>
+          <Text style={styles.homeSectionSub}>Regali, musica e divertimento nella tua community.</Text>
           <View style={styles.quickGrid}>
             <TouchableOpacity style={styles.quickTile} onPress={() => navigate('gifts')}>
               <Text style={styles.quickEmoji}>🎁</Text><Text style={styles.quickTitle}>Regali</Text><Text style={styles.quickSub}>Sorprendi qualcuno</Text>
@@ -644,8 +644,7 @@ export default function App() {
           {[
             { key: 'home', icon: '⌂', label: 'HOME' },
             { key: 'rooms', icon: '◉', label: 'LIVE' },
-            { key: 'chat', icon: '✉', label: 'CHAT' },
-            { key: 'gifts', icon: '♕', label: 'REGALI' },
+            { key: 'friends', icon: '♡', label: 'AMICI' },
             { key: 'profile', icon: '●', label: 'PROFILO' }
           ].map(item => (
             <TouchableOpacity
