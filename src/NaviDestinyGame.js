@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { NAVI_DESTINY_CARDS, NAVI_LEVEL_THRESHOLDS, NAVI_LEVEL_REWARDS, NAVI_BOTTLES } from './naviDestinyConfig';
 
-const GOLD = '#E9C36C';
-const PURPLE = '#7E4BA2';
-const PANEL = '#21172B';
-const CREAM = '#FFF3D9';
+const GOLD = '#D9B778';
+const CREAM = '#F7F0E7';
+const MUTED = '#C9B9B2';
+const PANEL = '#2B202C';
+const PURPLE = '#76536F';
 
 export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) {
   const [mode, setMode] = useState('menu');
@@ -20,7 +21,7 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
   const [bottle, setBottle] = useState(NAVI_BOTTLES[0]);
   const [giftObjects, setGiftObjects] = useState([]);
 
-  const level = NAVI_LEVEL_THRESHOLDS.reduce((current, threshold, index) => points >= threshold ? index + 1 : current, 1);
+  const level = NAVI_LEVEL_THRESHOLDS.reduce((currentLevel, threshold, index) => points >= threshold ? index + 1 : currentLevel, 1);
   const nextThreshold = NAVI_LEVEL_THRESHOLDS[Math.min(level, NAVI_LEVEL_THRESHOLDS.length - 1)];
   const currentThreshold = NAVI_LEVEL_THRESHOLDS[level - 1] || 0;
   const progress = level >= 10 ? 100 : Math.max(0, Math.min(100, ((points - currentThreshold) / (nextThreshold - currentThreshold)) * 100));
@@ -74,6 +75,7 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
 
   return (
     <View style={styles.container}>
+      <View style={styles.ambientGlow} />
       <View style={styles.topLine}>
         <View>
           <Text style={styles.brand}>NAVI <Text style={styles.brandLive}>DESTINY</Text></Text>
@@ -83,50 +85,61 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
       </View>
 
       <View style={styles.lounge}>
-        <Text style={styles.loungeEyebrow}>VIP LOUNGE • 18+</Text>
-        <Text style={styles.loungeTitle}>La bottiglia sceglie due persone</Text>
-        <View style={styles.table}>
-          <View style={styles.player}>
-            <View style={styles.avatar}><Text style={styles.avatarText}>{String(playerName).slice(0,1).toUpperCase()}</Text></View>
-            <Text style={styles.playerName}>{playerName}</Text>
-            <Text style={styles.playerMeta}>Livello {level}</Text>
-          </View>
-          <View style={styles.bottleRing}><Text style={styles.bottleIcon}>🍾</Text><Text style={styles.ringLabel}>NAVI</Text></View>
-          <View style={styles.player}>
-            <View style={[styles.avatar, styles.guestAvatar]}><Text style={styles.avatarText}>N</Text></View>
-            <Text style={styles.playerName}>NAVI Guest</Text>
-            <Text style={styles.playerMeta}>Ospite demo</Text>
-          </View>
+        <View style={styles.loungeTop}>
+          <View><Text style={styles.loungeEyebrow}>NAVI LIVE • 18+</Text><Text style={styles.loungeTitle}>VIP LOUNGE</Text></View>
+          <View style={styles.livePill}><View style={styles.liveDot}/><Text style={styles.liveText}>LIVE</Text></View>
         </View>
-        <Text style={styles.demoNote}>Anteprima interattiva locale: l'altro giocatore non è ancora collegato online.</Text>
+        <Text style={styles.loungeSub}>Una serata speciale comincia da qui</Text>
+        <View style={styles.scene}>
+          <View style={styles.sceneLights}><View style={styles.lightOne}/><View style={styles.lightTwo}/></View>
+          <View style={styles.playerRow}>
+            <View style={styles.player}>
+              <View style={styles.avatarRing}><View style={styles.avatar}><Text style={styles.avatarText}>{String(playerName).slice(0,1).toUpperCase()}</Text></View></View>
+              <Text style={styles.playerName} numberOfLines={1}>{playerName}</Text>
+              <Text style={styles.playerMeta}>LIV. {level}</Text>
+              {giftObjects.length > 0 ? <Text style={styles.avatarGifts}>{giftObjects.join(' ')}</Text> : null}
+            </View>
+            <View style={styles.tableCenter}>
+              <View style={styles.tableHalo}/>
+              <View style={styles.bottleRing}><Text style={styles.bottleIcon}>🍾</Text></View>
+              <Text style={styles.tableLabel}>NAVI DESTINY</Text>
+            </View>
+            <View style={styles.player}>
+              <View style={[styles.avatarRing, styles.guestRing]}><View style={[styles.avatar, styles.guestAvatar]}><Text style={styles.avatarText}>N</Text></View></View>
+              <Text style={styles.playerName}>Ospite</Text>
+              <Text style={styles.playerMeta}>IN ATTESA</Text>
+            </View>
+          </View>
+          <View style={styles.tableBase}><View style={styles.tableShine}/></View>
+        </View>
+        <Text style={styles.demoNote}>Anteprima locale: il secondo partecipante e il multiplayer online saranno collegati al server.</Text>
       </View>
 
       <View style={styles.pointsPanel}>
-        <View style={styles.pointsTop}><Text style={styles.pointsLabel}>I TUOI PUNTI</Text><Text style={styles.pointsValue}>{points.toLocaleString('it-IT')}</Text><Text style={styles.levelLabel}>LIVELLO {level}</Text></View>
+        <View style={styles.pointsTop}><View><Text style={styles.pointsLabel}>I TUOI PUNTI</Text><Text style={styles.pointsValue}>{points.toLocaleString('it-IT')}</Text></View><View style={styles.levelBadge}><Text style={styles.levelLabel}>LIVELLO {level}</Text></View></View>
         <View style={styles.progressTrack}><View style={[styles.progressFill, { width: progress + '%' }]} /></View>
-        <Text style={styles.progressText}>{level >= 10 ? 'Livello massimo raggiunto' : (nextThreshold - points) + ' punti al prossimo livello'}</Text>
-        {reward ? <Text style={styles.rewardText}>Premio sbloccato: {reward.symbol} {reward.label}</Text> : null}
+        <View style={styles.progressFoot}><Text style={styles.progressText}>{level >= 10 ? 'Livello massimo raggiunto' : (nextThreshold - points) + ' punti al prossimo livello'}</Text>{reward ? <Text style={styles.rewardText}>{reward.symbol} {reward.label}</Text> : null}</View>
       </View>
 
       {mode === 'menu' && (
         <View style={styles.modePanel}>
-          <Text style={styles.sectionTitle}>SCEGLI LA SFIDA</Text>
+          <Text style={styles.sectionTitle}>SCEGLI LA TUA SFIDA</Text>
           <TouchableOpacity style={styles.modeButton} onPress={() => setMode('cards')}>
-            <Text style={styles.modeIcon}>🃏</Text><View style={styles.modeCopy}><Text style={styles.modeTitle}>CARTE DEL DESTINO</Text><Text style={styles.modeSub}>Sei carte • scelta segreta • 8 secondi</Text></View><Text style={styles.chevron}>›</Text>
+            <View style={styles.modeIconWrap}><Text style={styles.modeIcon}>🃏</Text></View><View style={styles.modeCopy}><Text style={styles.modeTitle}>CARTE DEL DESTINO</Text><Text style={styles.modeSub}>Sei carte • scelta segreta • 8 secondi</Text></View><Text style={styles.chevron}>›</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.modeButton} onPress={() => setMode('kiss')}>
-            <Text style={styles.modeIcon}>💋</Text><View style={styles.modeCopy}><Text style={styles.modeTitle}>IL BACIO</Text><Text style={styles.modeSub}>Solo se entrambi dite sì</Text></View><Text style={styles.chevron}>›</Text>
+            <View style={styles.modeIconWrap}><Text style={styles.modeIcon}>💋</Text></View><View style={styles.modeCopy}><Text style={styles.modeTitle}>IL BACIO</Text><Text style={styles.modeSub}>Solo se entrambi dite sì</Text></View><Text style={styles.chevron}>›</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.modeButton} onPress={() => setMode('balloons')}>
-            <Text style={styles.modeIcon}>🎈</Text><View style={styles.modeCopy}><Text style={styles.modeTitle}>SFIDA PALLONCINI</Text><Text style={styles.modeSub}>Scoppia più palloncini in 3 secondi</Text></View><Text style={styles.chevron}>›</Text>
+            <View style={styles.modeIconWrap}><Text style={styles.modeIcon}>🎈</Text></View><View style={styles.modeCopy}><Text style={styles.modeTitle}>SFIDA PALLONCINI</Text><Text style={styles.modeSub}>Scoppia più palloncini in 3 secondi</Text></View><Text style={styles.chevron}>›</Text>
           </TouchableOpacity>
           <View style={styles.bottomActions}>
             <TouchableOpacity style={styles.smallAction} onPress={sendDemoGift}><Text style={styles.smallActionText}>🎁 Regalo demo</Text></TouchableOpacity>
-            <TouchableOpacity style={styles.smallAction} onPress={() => setMode('music')}><Text style={styles.smallActionText}>🎵 Dedica musicale</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.smallAction} onPress={() => setMode('music')}><Text style={styles.smallActionText}>♫ Dedica musicale</Text></TouchableOpacity>
           </View>
-          {giftObjects.length > 0 ? <Text style={styles.giftsText}>Regali vicino al tuo avatar: {giftObjects.join('  ')}</Text> : null}
-          <Text style={styles.bottleLabel}>Moltiplicatore dimostrativo: {bottle.label} x{bottle.multiplier}</Text>
+          <Text style={styles.bottleLabel}>BOTTIGLIA DELLA STANZA · MOLTIPLICATORE DEMO</Text>
           <View style={styles.bottleChoices}>{NAVI_BOTTLES.map(item => <TouchableOpacity key={item.id} onPress={() => setBottle(item)} style={[styles.bottleChoice, bottle.id === item.id && styles.bottleChoiceActive]}><Text style={styles.bottleChoiceText}>{item.label} x{item.multiplier}</Text></TouchableOpacity>)}</View>
+          <Text style={styles.demoFoot}>I regali restano accanto all'avatar per questa permanenza nella stanza.</Text>
         </View>
       )}
 
@@ -142,8 +155,7 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
 
       {mode === 'kiss' && (
         <View style={styles.modePanel}>
-          <Text style={styles.sectionTitle}>IL BACIO</Text>
-          <Text style={styles.bigHeart}>♡</Text>
+          <Text style={styles.sectionTitle}>IL BACIO</Text><Text style={styles.bigHeart}>♡</Text>
           <Text style={styles.instruction}>La tua risposta è privata. Il bacio e i punti arrivano soltanto quando entrambi confermate.</Text>
           {kissChoice === null ? <View style={styles.choiceRow}><TouchableOpacity style={styles.acceptButton} onPress={() => chooseKiss(true)}><Text style={styles.buttonText}>❤️ ACCETTO</Text></TouchableOpacity><TouchableOpacity style={styles.refuseButton} onPress={() => chooseKiss(false)}><Text style={styles.buttonText}>NO, GRAZIE</Text></TouchableOpacity></View> : <View style={styles.result}><Text style={styles.resultTitle}>{kissChoice ? 'RISPOSTA REGISTRATA' : 'NESSUN PROBLEMA ❤️'}</Text><Text style={styles.resultText}>{kissChoice ? 'Hai accettato. Aspettiamo la conferma dell’altra persona.' : 'Hai rifiutato. Nessuna penalità e si continua a giocare.'}</Text></View>}
           <TouchableOpacity style={styles.secondaryButton} onPress={backToMenu}><Text style={styles.buttonText}>TORNA ALLE SFIDE</Text></TouchableOpacity>
@@ -152,8 +164,7 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
 
       {mode === 'balloons' && (
         <View style={styles.modePanel}>
-          <Text style={styles.sectionTitle}>SFIDA PALLONCINI</Text>
-          <Text style={styles.timer}>{balloonRunning ? seconds : balloonFinished ? 'FINE' : '3'}</Text>
+          <Text style={styles.sectionTitle}>SFIDA PALLONCINI</Text><Text style={styles.timer}>{balloonRunning ? seconds : balloonFinished ? 'FINE' : '3'}</Text>
           <Text style={styles.instruction}>Scoppia più palloncini possibile prima che finisca il tempo.</Text>
           {!balloonRunning && !balloonFinished ? <TouchableOpacity style={styles.acceptButton} onPress={startBalloons}><Text style={styles.buttonText}>INIZIA LA SFIDA</Text></TouchableOpacity> : null}
           {balloonRunning ? <TouchableOpacity style={styles.balloonButton} onPress={() => setBalloons(value => value + 1)}><Text style={styles.balloonEmoji}>🎈</Text><Text style={styles.buttonText}>TOCCA PER SCOPPIARE</Text></TouchableOpacity> : null}
@@ -164,10 +175,9 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
 
       {mode === 'music' && (
         <View style={styles.modePanel}>
-          <Text style={styles.sectionTitle}>DEDICA MUSICALE</Text>
-          <Text style={styles.bigHeart}>♫</Text>
+          <Text style={styles.sectionTitle}>DEDICA MUSICALE</Text><Text style={styles.bigHeart}>♫</Text>
           <Text style={styles.instruction}>La musica si ascolta solo quando un giocatore dedica una canzone a un altro. Catalogo con licenza e pagamento NAVICOIN da collegare.</Text>
-          <View style={styles.result}><Text style={styles.resultTitle}>NESSUNA MUSICA CONTINUA</Text><Text style={styles.resultText}>Le dediche entreranno in coda per evitare sovrapposizioni.</Text></View>
+          <View style={styles.result}><Text style={styles.resultTitle}>SOLO DEDICHE</Text><Text style={styles.resultText}>Le richieste entreranno in coda per evitare sovrapposizioni.</Text></View>
           <TouchableOpacity style={styles.secondaryButton} onPress={backToMenu}><Text style={styles.buttonText}>TORNA ALLE SFIDE</Text></TouchableOpacity>
         </View>
       )}
@@ -176,69 +186,89 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
 }
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: '#110D18', borderRadius: 20, padding: 14, marginTop: 10, borderWidth: 1, borderColor: '#8E663A' },
-  topLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  brand: { color: '#F6D88E', fontSize: 21, fontWeight: '900', letterSpacing: 1.5 },
-  brandLive: { color: '#D8A4F5', fontSize: 16 },
-  subtitle: { color: '#D6C1D9', fontSize: 8, letterSpacing: 1.5, marginTop: 2 },
-  exit: { borderWidth: 1, borderColor: GOLD, borderRadius: 18, paddingHorizontal: 13, paddingVertical: 7 },
-  exitText: { color: GOLD, fontSize: 10, fontWeight: '900' },
-  lounge: { backgroundColor: '#302033', borderRadius: 16, padding: 13, borderWidth: 1, borderColor: '#A77B4C' },
-  loungeEyebrow: { color: GOLD, fontSize: 9, letterSpacing: 2, textAlign: 'center' },
-  loungeTitle: { color: CREAM, fontSize: 16, fontWeight: '800', textAlign: 'center', marginVertical: 8 },
-  table: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: '#4B3542', borderRadius: 70, paddingVertical: 15, borderWidth: 3, borderColor: '#B58A52' },
-  player: { alignItems: 'center', width: '31%' },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#8B5C9C', borderWidth: 2, borderColor: GOLD, alignItems: 'center', justifyContent: 'center' },
-  guestAvatar: { backgroundColor: '#506D83' },
-  avatarText: { color: '#FFF', fontSize: 21, fontWeight: '900' },
-  playerName: { color: CREAM, fontSize: 10, fontWeight: '800', marginTop: 5 },
-  playerMeta: { color: '#E8C77F', fontSize: 8, marginTop: 2 },
-  bottleRing: { width: 76, height: 76, borderRadius: 38, borderWidth: 3, borderColor: GOLD, alignItems: 'center', justifyContent: 'center', backgroundColor: '#251A2C' },
-  bottleIcon: { fontSize: 31 },
-  ringLabel: { color: GOLD, fontSize: 7, fontWeight: '900', letterSpacing: 2 },
-  demoNote: { color: '#D6C1D9', fontSize: 8, textAlign: 'center', marginTop: 8 },
-  pointsPanel: { backgroundColor: PANEL, borderRadius: 14, padding: 12, marginTop: 10, borderWidth: 1, borderColor: '#674D72' },
+  container: { backgroundColor: '#17121B', borderRadius: 24, padding: 14, marginTop: 10, borderWidth: 1, borderColor: '#806344', overflow: 'hidden' },
+  ambientGlow: { position: 'absolute', top: -90, left: '12%', width: 250, height: 190, borderRadius: 125, backgroundColor: '#65445E', opacity: 0.22 },
+  topLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 13 },
+  brand: { color: '#F5D99D', fontSize: 21, fontWeight: '900', letterSpacing: 1.8 },
+  brandLive: { color: '#D8B1D7', fontSize: 16 },
+  subtitle: { color: '#D9C9C4', fontSize: 8, letterSpacing: 1.7, marginTop: 3 },
+  exit: { borderWidth: 1, borderColor: GOLD, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#30232F' },
+  exitText: { color: GOLD, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
+  lounge: { backgroundColor: '#463541', borderRadius: 19, padding: 13, borderWidth: 1, borderColor: '#A98962' },
+  loungeTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  loungeEyebrow: { color: '#E8D0A0', fontSize: 8, letterSpacing: 2 },
+  loungeTitle: { color: CREAM, fontSize: 19, fontWeight: '900', letterSpacing: 2, marginTop: 3 },
+  loungeSub: { color: '#E1D2D1', fontSize: 9, marginTop: 4, marginBottom: 12 },
+  livePill: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#30232E', borderWidth: 1, borderColor: '#9A7863', borderRadius: 14, paddingHorizontal: 9, paddingVertical: 6 },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D98978', marginRight: 5 },
+  liveText: { color: '#F4D6C7', fontSize: 8, fontWeight: '900', letterSpacing: 1 },
+  scene: { minHeight: 160, borderRadius: 15, backgroundColor: '#5A4651', borderWidth: 1, borderColor: '#B18C68', paddingTop: 16, paddingHorizontal: 7, overflow: 'hidden' },
+  sceneLights: { position: 'absolute', top: -28, left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-around' },
+  lightOne: { width: 95, height: 65, borderRadius: 48, backgroundColor: '#E2C59A', opacity: 0.12 },
+  lightTwo: { width: 130, height: 65, borderRadius: 65, backgroundColor: '#C69AC2', opacity: 0.13 },
+  playerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', zIndex: 2 },
+  player: { alignItems: 'center', width: '29%', minHeight: 105 },
+  avatarRing: { width: 57, height: 57, borderRadius: 29, borderWidth: 2, borderColor: '#E2C18A', padding: 3, backgroundColor: '#765B69', alignItems: 'center', justifyContent: 'center' },
+  guestRing: { borderColor: '#C9A6C9' },
+  avatar: { width: 45, height: 45, borderRadius: 23, backgroundColor: '#8D7180', alignItems: 'center', justifyContent: 'center' },
+  guestAvatar: { backgroundColor: '#6C7188' },
+  avatarText: { color: '#FFF8F0', fontSize: 21, fontWeight: '900' },
+  playerName: { color: CREAM, fontSize: 10, fontWeight: '800', marginTop: 6, maxWidth: '100%' },
+  playerMeta: { color: '#F0D39C', fontSize: 7, letterSpacing: 1, marginTop: 3 },
+  avatarGifts: { color: '#FFE2A4', fontSize: 13, marginTop: 3 },
+  tableCenter: { width: '38%', alignItems: 'center', justifyContent: 'center', minHeight: 100 },
+  tableHalo: { position: 'absolute', width: 92, height: 92, borderRadius: 46, borderWidth: 1, borderColor: '#D9BB89', opacity: 0.6, backgroundColor: '#6D5860' },
+  bottleRing: { width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: '#E2C18A', alignItems: 'center', justifyContent: 'center', backgroundColor: '#342A35' },
+  bottleIcon: { fontSize: 34 },
+  tableLabel: { color: '#F0D8AD', fontSize: 7, letterSpacing: 1.6, fontWeight: '900', marginTop: 5 },
+  tableBase: { height: 23, marginHorizontal: 4, marginTop: -1, borderTopLeftRadius: 80, borderTopRightRadius: 80, backgroundColor: '#A28A83', borderTopWidth: 2, borderColor: '#D8B987', overflow: 'hidden' },
+  tableShine: { height: 2, backgroundColor: '#F0DDBD', marginHorizontal: 28, opacity: 0.75 },
+  demoNote: { color: '#E5D4D5', fontSize: 8, textAlign: 'center', marginTop: 8, lineHeight: 12 },
+  pointsPanel: { backgroundColor: '#29212B', borderRadius: 15, padding: 12, marginTop: 10, borderWidth: 1, borderColor: '#655064' },
   pointsTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  pointsLabel: { color: '#D9C8E1', fontSize: 9, fontWeight: '800' },
-  pointsValue: { color: GOLD, fontSize: 19, fontWeight: '900' },
-  levelLabel: { color: '#E7B8F9', fontSize: 10, fontWeight: '900' },
-  progressTrack: { height: 6, backgroundColor: '#493650', borderRadius: 5, marginTop: 8, overflow: 'hidden' },
+  pointsLabel: { color: '#D7C6D7', fontSize: 8, fontWeight: '900', letterSpacing: 1.5 },
+  pointsValue: { color: GOLD, fontSize: 22, fontWeight: '900', marginTop: 2 },
+  levelBadge: { borderWidth: 1, borderColor: '#B08B60', borderRadius: 13, paddingHorizontal: 11, paddingVertical: 7, backgroundColor: '#473448' },
+  levelLabel: { color: '#F0D39C', fontSize: 9, fontWeight: '900', letterSpacing: 1 },
+  progressTrack: { height: 6, backgroundColor: '#57475A', borderRadius: 5, marginTop: 9, overflow: 'hidden' },
   progressFill: { height: 6, backgroundColor: GOLD, borderRadius: 5 },
-  progressText: { color: '#D3C0D8', fontSize: 8, marginTop: 5 },
-  rewardText: { color: GOLD, fontSize: 9, marginTop: 5 },
-  modePanel: { backgroundColor: '#1B1522', borderRadius: 15, padding: 12, marginTop: 10, borderWidth: 1, borderColor: '#60496D' },
-  sectionTitle: { color: GOLD, fontSize: 12, fontWeight: '900', textAlign: 'center', letterSpacing: 1.5, marginBottom: 10 },
-  modeButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#302338', borderWidth: 1, borderColor: '#8A6846', borderRadius: 12, padding: 11, marginVertical: 4 },
-  modeIcon: { fontSize: 27, width: 42, textAlign: 'center' },
-  modeCopy: { flex: 1, marginLeft: 8 },
-  modeTitle: { color: CREAM, fontSize: 11, fontWeight: '900' },
-  modeSub: { color: '#C8B6CE', fontSize: 8, marginTop: 3 },
-  chevron: { color: GOLD, fontSize: 24 },
+  progressFoot: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', marginTop: 6 },
+  progressText: { color: MUTED, fontSize: 8 },
+  rewardText: { color: '#F1D59B', fontSize: 8, fontWeight: '800' },
+  modePanel: { backgroundColor: '#241D28', borderRadius: 17, padding: 12, marginTop: 10, borderWidth: 1, borderColor: '#655064' },
+  sectionTitle: { color: '#E9CC96', fontSize: 11, fontWeight: '900', textAlign: 'center', letterSpacing: 1.7, marginBottom: 10 },
+  modeButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#382B3A', borderWidth: 1, borderColor: '#79624F', borderRadius: 13, padding: 10, marginVertical: 4 },
+  modeIconWrap: { width: 39, height: 39, borderRadius: 12, backgroundColor: '#594457', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#947858' },
+  modeIcon: { fontSize: 22 },
+  modeCopy: { flex: 1, marginLeft: 10 },
+  modeTitle: { color: CREAM, fontSize: 10, fontWeight: '900', letterSpacing: 0.7 },
+  modeSub: { color: '#D0C0CE', fontSize: 8, marginTop: 4 },
+  chevron: { color: GOLD, fontSize: 24, paddingHorizontal: 5 },
   bottomActions: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 9 },
-  smallAction: { flex: 1, borderWidth: 1, borderColor: '#785C85', borderRadius: 10, padding: 9, marginHorizontal: 3, alignItems: 'center' },
-  smallActionText: { color: '#F2D8FF', fontSize: 9, fontWeight: '800' },
-  giftsText: { color: GOLD, fontSize: 9, textAlign: 'center', marginTop: 8 },
-  bottleLabel: { color: '#D6C1D9', fontSize: 8, textAlign: 'center', marginTop: 11 },
-  bottleChoices: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 4 },
-  bottleChoice: { borderWidth: 1, borderColor: '#60496D', borderRadius: 10, padding: 7, margin: 3 },
-  bottleChoiceActive: { backgroundColor: '#62466F', borderColor: GOLD },
-  bottleChoiceText: { color: CREAM, fontSize: 8, fontWeight: '700' },
-  instruction: { color: '#D6C1D9', fontSize: 10, lineHeight: 16, textAlign: 'center', marginBottom: 12 },
+  smallAction: { flex: 1, borderWidth: 1, borderColor: '#806681', borderRadius: 11, padding: 9, marginHorizontal: 3, alignItems: 'center', backgroundColor: '#302438' },
+  smallActionText: { color: '#F3E2F2', fontSize: 8, fontWeight: '800' },
+  bottleLabel: { color: '#D9C9D8', fontSize: 7, textAlign: 'center', letterSpacing: 1, marginTop: 12 },
+  bottleChoices: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 5 },
+  bottleChoice: { borderWidth: 1, borderColor: '#6C566D', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 7, margin: 3, backgroundColor: '#302638' },
+  bottleChoiceActive: { backgroundColor: '#62485F', borderColor: GOLD },
+  bottleChoiceText: { color: CREAM, fontSize: 8, fontWeight: '800' },
+  demoFoot: { color: '#BFAFBD', fontSize: 7, textAlign: 'center', marginTop: 7 },
+  instruction: { color: '#D8C8D6', fontSize: 9, lineHeight: 15, textAlign: 'center', marginBottom: 12 },
   cardsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  card: { width: '31.5%', backgroundColor: '#34243D', borderWidth: 1, borderColor: '#98734E', borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginBottom: 8 },
-  cardSelected: { backgroundColor: '#674A73', borderColor: GOLD, borderWidth: 2 },
+  card: { width: '31.5%', backgroundColor: '#392C3D', borderWidth: 1, borderColor: '#9B7C58', borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginBottom: 8 },
+  cardSelected: { backgroundColor: '#70556F', borderColor: '#F1D29A', borderWidth: 2 },
   cardSymbol: { fontSize: 25 },
   cardName: { color: CREAM, fontSize: 8, fontWeight: '800', marginTop: 5 },
-  result: { backgroundColor: '#302438', borderRadius: 12, padding: 12, marginVertical: 8, borderWidth: 1, borderColor: GOLD },
-  resultTitle: { color: GOLD, fontSize: 12, fontWeight: '900', textAlign: 'center' },
+  result: { backgroundColor: '#3A2D3C', borderRadius: 12, padding: 12, marginVertical: 8, borderWidth: 1, borderColor: GOLD },
+  resultTitle: { color: '#F0D39C', fontSize: 11, fontWeight: '900', textAlign: 'center' },
   resultText: { color: CREAM, fontSize: 9, textAlign: 'center', marginTop: 5, lineHeight: 14 },
-  secondaryButton: { backgroundColor: PURPLE, borderRadius: 11, padding: 12, alignItems: 'center', marginTop: 8 },
-  buttonText: { color: '#FFF', fontSize: 10, fontWeight: '900', textAlign: 'center' },
+  secondaryButton: { backgroundColor: '#795D78', borderWidth: 1, borderColor: '#B38D6A', borderRadius: 11, padding: 12, alignItems: 'center', marginTop: 8 },
+  buttonText: { color: '#FFF9F2', fontSize: 9, fontWeight: '900', textAlign: 'center', letterSpacing: 0.5 },
   bigHeart: { color: GOLD, fontSize: 58, textAlign: 'center', marginVertical: 6 },
   choiceRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  acceptButton: { flex: 1, backgroundColor: '#76513C', borderRadius: 11, padding: 13, alignItems: 'center', margin: 4 },
-  refuseButton: { flex: 1, backgroundColor: '#514052', borderRadius: 11, padding: 13, alignItems: 'center', margin: 4 },
+  acceptButton: { flex: 1, backgroundColor: '#765C55', borderWidth: 1, borderColor: '#B99A71', borderRadius: 11, padding: 13, alignItems: 'center', margin: 4 },
+  refuseButton: { flex: 1, backgroundColor: '#514354', borderWidth: 1, borderColor: '#816D83', borderRadius: 11, padding: 13, alignItems: 'center', margin: 4 },
   timer: { color: GOLD, fontSize: 42, fontWeight: '900', textAlign: 'center', marginVertical: 5 },
-  balloonButton: { backgroundColor: '#65477A', borderRadius: 14, padding: 18, alignItems: 'center' },
+  balloonButton: { backgroundColor: '#654A72', borderRadius: 14, padding: 18, alignItems: 'center' },
   balloonEmoji: { fontSize: 40, marginBottom: 6 },
 });
