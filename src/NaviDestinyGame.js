@@ -49,10 +49,9 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
 
   function chooseCard(card) {
     setSelectedCard(card);
-    const other = NAVI_DESTINY_CARDS[Math.floor(Math.random() * NAVI_DESTINY_CARDS.length)];
-    const matched = other.id === card.id;
-    setCardResult({ other, matched });
-    if (matched) setPoints(value => value + 10 * bottle.multiplier);
+    // In this preview we only record the local player's private choice.
+    // The opponent's choice and simultaneous reveal must come from the live server.
+    setCardResult({ status: 'waiting' });
   }
 
   function chooseKiss(accepted) {
@@ -161,9 +160,9 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
       {mode === 'cards' && (
         <View style={styles.modePanel}>
           <Text style={styles.sectionTitle}>CARTE DEL DESTINO</Text>
-          <Text style={styles.instruction}>Scegli una carta. La scelta dell'ospite è simulata solo per questa anteprima.</Text>
+          <Text style={styles.instruction}>Scegli in segreto una delle sei carte. La tua scelta resta privata: il risultato apparirà solo quando anche l'altro giocatore avrà scelto e il server rivelerà entrambe le carte insieme.</Text>
           <View style={styles.cardsGrid}>{NAVI_DESTINY_CARDS.map(card => <TouchableOpacity key={card.id} disabled={!!cardResult} onPress={() => chooseCard(card)} style={[styles.card, selectedCard?.id === card.id && styles.cardSelected]}><Text style={styles.cardSymbol}>{card.symbol}</Text><Text style={styles.cardName}>{card.label}</Text></TouchableOpacity>)}</View>
-          {cardResult ? <View style={styles.result}><Text style={styles.resultTitle}>{cardResult.matched ? '✨ CARTE UGUALI!' : 'CARTE DIVERSE'}</Text><Text style={styles.resultText}>Tu: {selectedCard.symbol}  •  Ospite: {cardResult.other.symbol}</Text><Text style={styles.resultText}>{cardResult.matched ? '+10 punti per te (anteprima)' : 'Nessun punto, nessuna penalità.'}</Text></View> : null}
+          {cardResult ? <View style={styles.result}><Text style={styles.resultTitle}>🔒 SCELTA REGISTRATA</Text><Text style={styles.resultText}>La tua carta è nascosta all'altro giocatore.</Text><Text style={styles.resultText}>In questa anteprima non simuliamo la scelta avversaria e non assegniamo punti. La rivelazione simultanea e i +10 punti per una coppia uguale saranno gestiti dal server multiplayer.</Text></View> : null}
           <TouchableOpacity style={styles.secondaryButton} onPress={backToMenu}><Text style={styles.buttonText}>TORNA ALLE SFIDE</Text></TouchableOpacity>
         </View>
       )}
