@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { NAVI_DESTINY_CARDS, NAVI_LEVEL_THRESHOLDS, NAVI_LEVEL_REWARDS, NAVI_BOTTLES } from './naviDestinyConfig';
 
 const GOLD = '#D9B778';
 const CREAM = '#F7F0E7';
 const MUTED = '#C9B9B2';
-const PANEL = '#2B202C';
-const PURPLE = '#76536F';
 
 export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) {
   const [mode, setMode] = useState('menu');
