@@ -668,7 +668,7 @@ const styles = StyleSheet.create({
   luxCoinLabel: { color: '#D9C08D', fontSize: 6 },
   luxPlus: { color: '#F8D77C', fontSize: 20, marginLeft: 5 },
   luxHero: { height: 325, borderRadius: 0, overflow: 'hidden', borderWidth: 0, marginHorizontal: -13, marginBottom: 12, backgroundColor: '#28112D', justifyContent: 'flex-end' },
-  luxHeroImage: { position: 'absolute', width: '100%', height: '260%', top: -130 },
+  luxHeroImage: { position: 'absolute', width: '100%', height: '260%', top: -70 },
   luxHeroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: '#16051A35' },
   luxHeroBrand: { alignItems: 'center', marginBottom: 14 },
   luxHeroCopy: { position: 'absolute', right: 7, top: 70, width: '48%', alignItems: 'center', opacity: 0 },
