@@ -326,7 +326,7 @@ export default function App() {
           </View>
 
           <View style={styles.luxHero}>
-            <Image source={{uri:'https://images.unsplash.com/photo-1681412332858-ec477cb1bb1f?auto=format&fit=crop&w=1200&q=85'}} style={styles.luxHeroImage} resizeMode="cover" />
+            <Image source={{uri:'https://images.unsplash.com/photo-1754924585038-a21f34d1d1ad?auto=format&fit=crop&w=1200&q=85'}} style={styles.luxHeroImage} resizeMode="cover" />
             <View style={styles.luxHeroShade} />
             <View style={styles.luxHeroCopy}>
               <Text style={styles.luxWelcome}>Benvenuto</Text>
