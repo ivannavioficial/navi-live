@@ -51,6 +51,10 @@ export default function App() {
   }
 
   function goBack() {
+    if (page === 'room' && showDestiny) {
+      setShowDestiny(false);
+      return true;
+    }
     if (history.length > 0) {
       const previous = history[history.length - 1];
       setHistory(history.slice(0, -1));
@@ -71,7 +75,7 @@ export default function App() {
       () => goBack()
     );
     return () => subscription.remove();
-  }, [page, history]);
+  }, [page, history, showDestiny]);
   const [xp, setXp] = useState(0);
   const [coins, setCoins] = useState(1000);
   const [filter, setFilter] = useState('Tutti');
@@ -158,6 +162,7 @@ export default function App() {
       participants: [name]
     };
     setRooms(prev => [room, ...prev]);
+    setShowDestiny(false);
     setActiveRoomId(room.id);
     setRoomName('');
     setRoomTopic('');
@@ -170,6 +175,7 @@ export default function App() {
 
   function joinRoom(room) {
     if (room.participants.includes(name)) {
+      setShowDestiny(false);
       setActiveRoomId(room.id);
       setHistory([]);
       setPage('room');
@@ -186,6 +192,7 @@ export default function App() {
     }
     setRooms(prev => prev.map(r => r.id === room.id
       ? { ...r, participants: [...r.participants, name] } : r));
+    setShowDestiny(false);
     setActiveRoomId(room.id);
     setHistory([]);
     setPage('room');
@@ -200,6 +207,7 @@ export default function App() {
     const target = joinTarget;
     setRooms(prev => prev.map(r => r.id === target.id
       ? { ...r, participants: [...r.participants, name] } : r));
+    setShowDestiny(false);
     setActiveRoomId(target.id);
     setJoinTarget(null);
     setJoinPassword('');
@@ -208,6 +216,7 @@ export default function App() {
   }
 
   function leaveRoom() {
+    setShowDestiny(false);
     if (!activeRoomId) {
       setPage('rooms');
       return;
