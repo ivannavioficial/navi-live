@@ -326,7 +326,7 @@ export default function App() {
           </View>
 
           <View style={styles.luxHero}>
-            <Image source={{uri:'https://images.unsplash.com/photo-1681412332858-ec477cb1bb1f?auto=format&fit=crop&w=1200&q=90'}} style={styles.luxHeroImage} resizeMode="cover" />
+            <Image source={require('./Meta_AI_973633503_1179998038121192_4778728585011356593_n_20261227_000332.webp')} style={styles.luxHeroImage} resizeMode="stretch" />
             <View style={styles.luxHeroShade} />
             <View style={styles.luxHeroCopy}>
               <Text style={styles.luxWelcome}>Benvenuto</Text>
@@ -668,16 +668,16 @@ const styles = StyleSheet.create({
   luxCoinLabel: { color: '#D9C08D', fontSize: 6 },
   luxPlus: { color: '#F8D77C', fontSize: 20, marginLeft: 5 },
   luxHero: { height: 325, borderRadius: 0, overflow: 'hidden', borderWidth: 0, marginHorizontal: -13, marginBottom: 12, backgroundColor: '#28112D', justifyContent: 'flex-end' },
-  luxHeroImage: { position: 'absolute', width: '100%', height: '100%' },
+  luxHeroImage: { position: 'absolute', width: '100%', height: '260%', top: -130 },
   luxHeroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: '#16051A35' },
   luxHeroBrand: { alignItems: 'center', marginBottom: 14 },
-  luxHeroCopy: { position: 'absolute', right: 7, top: 70, width: '48%', alignItems: 'center' },
+  luxHeroCopy: { position: 'absolute', right: 7, top: 70, width: '48%', alignItems: 'center', opacity: 0 },
   luxHeroHeart: { color: '#FFD36B', fontSize: 55, lineHeight: 62, textShadowColor: '#F3A5FF', textShadowRadius: 14 },
   luxAgePill: { position: 'absolute', left: 12, right: 12, bottom: 63, backgroundColor: '#120A19DD', borderWidth: 1, borderColor: '#D9A94F', borderRadius: 14, paddingVertical: 8, alignItems: 'center' },
   luxAgePillText: { color: '#F8D88B', fontSize: 9, fontWeight: '900', letterSpacing: 1 },
   luxWelcome: { color: '#FBE8FF', fontSize: 24, fontStyle: 'italic', fontWeight: '600', textShadowColor: '#B44EFF', textShadowRadius: 12 },
   luxWelcomeName: { color: '#F7C9FF', fontSize: 34, fontStyle: 'italic', fontWeight: '900', textShadowColor: '#A22FFF', textShadowRadius: 18 },
-  luxHeroButton: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', width: '82%', justifyContent: 'center', marginBottom: 15, backgroundColor: '#F4C85D', borderRadius: 28, paddingVertical: 12, paddingHorizontal: 12, borderWidth: 1.5, borderColor: '#FFF0B2', elevation: 8 },
+  luxHeroButton: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', width: '82%', justifyContent: 'center', marginBottom: 15, backgroundColor: 'transparent', borderRadius: 28, paddingVertical: 12, paddingHorizontal: 12, borderWidth: 0, elevation: 0, opacity: 0 },
   luxHeroButtonIcon: { color: '#4B2B17', fontSize: 18, marginRight: 8 },
   luxHeroButtonText: { color: '#28131C', fontSize: 14, fontWeight: '900' },
   luxHeroButtonArrow: { color: '#4B2B17', fontSize: 17, marginLeft: 12 },
