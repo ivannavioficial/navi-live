@@ -326,7 +326,7 @@ export default function App() {
           </View>
 
           <View style={styles.luxHero}>
-            <Image source={{uri:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&auto=format&fit=crop&q=90'}} style={styles.luxHeroImage} resizeMode="cover" />
+            <Image source={{uri:'https://www.muisupperclub.com/images/vip-tier.png'}} style={styles.luxHeroImage} resizeMode="cover" />
             <View style={styles.luxHeroShade} />
             <View style={styles.luxHeroBrand}>
               <Text style={styles.luxWelcome}>Benvenuto in</Text>
@@ -352,7 +352,7 @@ export default function App() {
               <View style={styles.luxRoomCaption}><Text style={styles.luxRoomName}>THE GOLDEN ROOM</Text><Text style={styles.luxRoomSub}>Eleganza e Chat Esclusiva</Text><Text style={styles.luxRoomPeople}>👤 👤 👤</Text></View>
             </TouchableOpacity>
             <TouchableOpacity style={styles.luxRoomCard} onPress={() => navigate('rooms')}>
-              <Image source={{uri:'https://images.unsplash.com/photo-1528605248644-14dd04022da1?w=600&auto=format&fit=crop&q=85'}} style={styles.luxRoomImage} resizeMode="cover"/>
+              <Image source={{uri:'https://images.unsplash.com/photo-1792323082085-0d28d2357017?auto=format&fit=crop&fm=jpg&q=85&w=900'}} style={styles.luxRoomImage} resizeMode="cover"/>
               <View style={styles.luxLiveBadge}><Text style={styles.luxLiveBadgeText}>● LIVE</Text></View>
               <Text style={styles.luxRoomEye}>◉ 8,1K</Text>
               <View style={styles.luxRoomCaption}><Text style={styles.luxRoomName}>GIRLS NIGHT ♥</Text><Text style={styles.luxRoomSub}>Solo Ragazze</Text><Text style={styles.luxRoomPeople}>👤 👤 👤</Text></View>
