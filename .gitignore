@@ -2,3 +2,8 @@ node_modules/
 .expo/
 dist/
 App-backup.js
+
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
