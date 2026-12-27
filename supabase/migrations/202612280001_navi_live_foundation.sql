@@ -85,6 +85,22 @@ create table if not exists public.room_gifts (
 );
 create index if not exists room_gifts_room_idx on public.room_gifts (room_id, created_at);
 
+-- SECURITY DEFINER helper avoids recursive RLS when a policy checks room membership.
+create or replace function public.is_current_user_room_member(p_room_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.room_members m
+    where m.room_id = p_room_id and m.user_id = auth.uid()
+  );
+$;
+revoke all on function public.is_current_user_room_member(uuid) from public, anon;
+grant execute on function public.is_current_user_room_member(uuid) to authenticated;
+
 -- All client-facing tables use RLS. Game writes are reserved for trusted server functions.
 alter table public.profiles enable row level security;
 alter table public.rooms enable row level security;
@@ -106,28 +122,19 @@ create policy "public rooms and own private rooms readable" on public.rooms
   for select to authenticated using (
     (is_private = false and status <> 'closed')
     or created_by = auth.uid()
-    or exists (
-      select 1 from public.room_members m
-      where m.room_id = rooms.id and m.user_id = auth.uid()
-    )
+    or public.is_current_user_room_member(rooms.id)
   );
 
 drop policy if exists "members visible to room participants" on public.room_members;
 create policy "members visible to room participants" on public.room_members
   for select to authenticated using (
-    exists (
-      select 1 from public.room_members mine
-      where mine.room_id = room_members.room_id and mine.user_id = auth.uid()
-    )
+    public.is_current_user_room_member(room_members.room_id)
   );
 
 drop policy if exists "rounds visible to room participants" on public.game_rounds;
 create policy "rounds visible to room participants" on public.game_rounds
   for select to authenticated using (
-    exists (
-      select 1 from public.room_members m
-      where m.room_id = game_rounds.room_id and m.user_id = auth.uid()
-    )
+    public.is_current_user_room_member(game_rounds.room_id)
   );
 
 drop policy if exists "players see only their own private choices" on public.private_choices;
@@ -141,10 +148,7 @@ create policy "users see own score ledger" on public.score_ledger
 drop policy if exists "room participants see room gifts" on public.room_gifts;
 create policy "room participants see room gifts" on public.room_gifts
   for select to authenticated using (
-    exists (
-      select 1 from public.room_members m
-      where m.room_id = room_gifts.room_id and m.user_id = auth.uid()
-    )
+    public.is_current_user_room_member(room_gifts.room_id)
   );
 
 grant select on public.profiles, public.rooms, public.room_members,
