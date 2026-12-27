@@ -85,9 +85,9 @@ export default function App() {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([]);
   const [rooms, setRooms] = useState([
-    { id: 'featured-golden', name: 'THE GOLDEN ROOM', topic: 'Gioco della Bottiglia • Musica • Chat', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] },
-    { id: 'featured-girls', name: 'Girls Night', topic: 'Una serata tra amiche', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] },
-    { id: 'featured-relax', name: 'Relax Time', topic: 'Musica e relax', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] }
+    { id: 'featured-golden', name: 'THE GOLDEN ROOM', topic: 'Gioco della Bottiglia • NAVI DESTINY', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] },
+    { id: 'featured-girls', name: 'NAVI DESTINY • CARTE', topic: 'Carte del Destino • Sfida a due', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] },
+    { id: 'featured-relax', name: 'NAVI DESTINY • BACIO', topic: 'Sfida del bacio • Solo con doppio consenso', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] }
   ]);
   const [roomSearch, setRoomSearch] = useState('');
   const [roomFilter, setRoomFilter] = useState('Tutte');
@@ -358,8 +358,8 @@ export default function App() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.luxRoomRow}>
             {[
               {id:'featured-golden',name:'THE GOLDEN ROOM',sub:'Gioco della Bottiglia • Musica • Chat',image:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&auto=format&fit=crop&q=90',mark:'♛'},
-              {id:'featured-girls',name:'Girls Night',sub:'Una serata tra amiche',image:'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&auto=format&fit=crop&q=90',mark:'♥'},
-              {id:'featured-relax',name:'Relax Time',sub:'Musica e relax',image:'https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=900&auto=format&fit=crop&q=90',mark:'♫'}
+              {id:'featured-girls',name:'NAVI DESTINY • CARTE',sub:'Carte del Destino • Sfida a due',image:'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&auto=format&fit=crop&q=90',mark:'♥'},
+              {id:'featured-relax',name:'NAVI DESTINY • BACIO',sub:'Sfida del bacio • Doppio consenso',image:'https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=900&auto=format&fit=crop&q=90',mark:'♫'}
             ].map(item => {
               const room = rooms.find(r => r.id === item.id);
               const count = room ? room.participants.length : 0;
@@ -416,7 +416,7 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.content}>
           <Header title="Esplora le stanze" />
           <Text style={styles.logo}>NAVI <Text style={styles.gold}>ROOMS</Text></Text>
-          <Text style={styles.description}>Cerca una stanza e controlla i posti disponibili.</Text>
+          <Text style={styles.description}>Entra in una partita del Gioco della Bottiglia oppure crea la tua stanza NAVI DESTINY.</Text>
           <TextInput style={styles.input} placeholder="Cerca per nome..." placeholderTextColor="#A99582" value={roomSearch} onChangeText={setRoomSearch} />
           <View style={styles.filterRow}>
             {['Tutte', 'Posti liberi', 'Pubblica', 'Privata'].map(v => (
@@ -452,11 +452,11 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.content}>
           <Header title="Crea una stanza" />
           <Text style={styles.logo}>NUOVA <Text style={styles.gold}>STANZA</Text></Text>
-          <Text style={styles.description}>Personalizza la tua stanza live.</Text>
+          <Text style={styles.description}>Crea una stanza dedicata al Gioco della Bottiglia NAVI DESTINY.</Text>
           <Text style={styles.fieldLabel}>NOME DELLA STANZA</Text>
           <TextInput style={styles.input} placeholder="Es. Golden Lounge" placeholderTextColor="#A99582" value={roomName} onChangeText={setRoomName} maxLength={32} />
           <Text style={styles.fieldLabel}>DESCRIZIONE</Text>
-          <TextInput style={styles.input} placeholder="Di cosa parlerete?" placeholderTextColor="#A99582" value={roomTopic} onChangeText={setRoomTopic} maxLength={80} />
+          <TextInput style={styles.input} placeholder="Es. Carte del Destino, sfide e baci consensuali" placeholderTextColor="#A99582" value={roomTopic} onChangeText={setRoomTopic} maxLength={80} />
           <Text style={styles.fieldLabel}>CAPIENZA MASSIMA</Text>
           <View style={styles.filterRow}>
             {[4, 8, 12, 20].map(n => (
