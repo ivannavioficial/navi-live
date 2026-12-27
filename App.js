@@ -309,7 +309,7 @@ export default function App() {
         <ScrollView style={styles.homeScreen} contentContainerStyle={styles.homeContent}>
           <View style={styles.luxTop}>
             <TouchableOpacity style={styles.luxBell} onPress={() => Alert.alert('Notifiche', 'Non hai nuove notifiche.')}>
-              <Text style={styles.luxBellIcon}>♧</Text><Text style={styles.luxBellDot}>3</Text>
+              <Text style={styles.luxBellIcon}>🔔</Text><Text style={styles.luxBellDot}>3</Text>
             </TouchableOpacity>
             <View style={styles.luxBrand}>
               <Text style={styles.luxCrown}>♛</Text>
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
   homeContent: { paddingHorizontal: 13, paddingTop: 10, paddingBottom: 112 },
   luxTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   luxBell: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#21102D', borderWidth: 1, borderColor: '#C28AE8', alignItems: 'center', justifyContent: 'center', marginRight: 5 },
-  luxBellIcon: { color: '#F6D17A', fontSize: 20 },
+  luxBellIcon: { color: '#F6D17A', fontSize: 17 },
   luxBellDot: { position: 'absolute', top: -3, right: -3, backgroundColor: '#D92D54', color: '#FFF', fontSize: 8, fontWeight: '900', minWidth: 14, height: 14, borderRadius: 7, textAlign: 'center', overflow: 'hidden' },
   luxBrand: { flex: 1, alignItems: 'center', paddingRight: 7 },
   luxCrown: { color: '#F6CB65', fontSize: 24, marginBottom: -8 },
