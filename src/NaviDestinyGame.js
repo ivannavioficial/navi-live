@@ -89,10 +89,20 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
         </View>
         <Text style={styles.loungeSub}>Una serata speciale comincia da qui</Text>
         <View style={styles.scene}>
-          <View style={styles.sceneLights}><View style={styles.lightOne}/><View style={styles.lightTwo}/></View>
+          <View style={styles.wallPanelLeft} />
+          <View style={styles.wallPanelRight} />
+          <View style={styles.sceneLights}>
+            <View style={styles.sconce}><View style={styles.sconceGlow}/></View>
+            <View style={styles.lightOne}/>
+            <View style={styles.lightTwo}/>
+            <View style={styles.sconce}><View style={styles.sconceGlow}/></View>
+          </View>
+          <View style={styles.sofaBack}><View style={styles.sofaSeam}/></View>
           <View style={styles.playerRow}>
             <View style={styles.player}>
-              <View style={styles.avatarRing}><View style={styles.avatar}><Text style={styles.avatarText}>{String(playerName).slice(0,1).toUpperCase()}</Text></View></View>
+              <View style={styles.avatarShadow}>
+                <View style={styles.avatarRing}><View style={styles.avatar}><Text style={styles.avatarText}>{String(playerName).slice(0,1).toUpperCase()}</Text></View></View>
+              </View>
               <Text style={styles.playerName} numberOfLines={1}>{playerName}</Text>
               <Text style={styles.playerMeta}>LIV. {level}</Text>
               {giftObjects.length > 0 ? <Text style={styles.avatarGifts}>{giftObjects.join(' ')}</Text> : null}
@@ -103,12 +113,19 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
               <Text style={styles.tableLabel}>NAVI DESTINY</Text>
             </View>
             <View style={styles.player}>
-              <View style={[styles.avatarRing, styles.guestRing]}><View style={[styles.avatar, styles.guestAvatar]}><Text style={styles.avatarText}>N</Text></View></View>
+              <View style={styles.avatarShadow}>
+                <View style={[styles.avatarRing, styles.guestRing]}><View style={[styles.avatar, styles.guestAvatar]}><Text style={styles.avatarText}>N</Text></View></View>
+              </View>
               <Text style={styles.playerName}>Ospite</Text>
               <Text style={styles.playerMeta}>IN ATTESA</Text>
             </View>
           </View>
-          <View style={styles.tableBase}><View style={styles.tableShine}/></View>
+          <View style={styles.tableBase}>
+            <View style={styles.tableVeinOne}/>
+            <View style={styles.tableVeinTwo}/>
+            <View style={styles.tableShine}/>
+          </View>
+          <View style={styles.tableFrontEdge}/>
         </View>
         <Text style={styles.demoNote}>Anteprima locale: il secondo partecipante e il multiplayer online saranno collegati al server.</Text>
       </View>
@@ -200,12 +217,19 @@ const styles = StyleSheet.create({
   livePill: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#30232E', borderWidth: 1, borderColor: '#9A7863', borderRadius: 14, paddingHorizontal: 9, paddingVertical: 6 },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D98978', marginRight: 5 },
   liveText: { color: '#F4D6C7', fontSize: 8, fontWeight: '900', letterSpacing: 1 },
-  scene: { minHeight: 160, borderRadius: 15, backgroundColor: '#5A4651', borderWidth: 1, borderColor: '#B18C68', paddingTop: 16, paddingHorizontal: 7, overflow: 'hidden' },
-  sceneLights: { position: 'absolute', top: -28, left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-around' },
-  lightOne: { width: 95, height: 65, borderRadius: 48, backgroundColor: '#E2C59A', opacity: 0.12 },
-  lightTwo: { width: 130, height: 65, borderRadius: 65, backgroundColor: '#C69AC2', opacity: 0.13 },
+  scene: { minHeight: 190, borderRadius: 15, backgroundColor: '#75636A', borderWidth: 1, borderColor: '#D0B58D', paddingTop: 31, paddingHorizontal: 7, overflow: 'hidden' },
+  wallPanelLeft: { position: 'absolute', top: 0, bottom: 26, left: 0, width: '23%', borderRightWidth: 1, borderColor: '#B89A83', backgroundColor: '#67545F', opacity: 0.65 },
+  wallPanelRight: { position: 'absolute', top: 0, bottom: 26, right: 0, width: '23%', borderLeftWidth: 1, borderColor: '#B89A83', backgroundColor: '#67545F', opacity: 0.65 },
+  sceneLights: { position: 'absolute', top: 8, left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-start' },
+  sconce: { width: 12, height: 29, borderRadius: 6, backgroundColor: '#E9D1A5', borderWidth: 1, borderColor: '#F6E4BE', alignItems: 'center', justifyContent: 'center', opacity: 0.9 },
+  sconceGlow: { width: 30, height: 45, borderRadius: 18, backgroundColor: '#F1D9A6', opacity: 0.18 },
+  lightOne: { width: 95, height: 65, borderRadius: 48, backgroundColor: '#F0D8B0', opacity: 0.19 },
+  lightTwo: { width: 130, height: 65, borderRadius: 65, backgroundColor: '#D8B5D2', opacity: 0.2 },
+  sofaBack: { position: 'absolute', left: 20, right: 20, bottom: 24, height: 56, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: '#57404F', borderWidth: 1, borderColor: '#A88A78', opacity: 0.95 },
+  sofaSeam: { position: 'absolute', left: '50%', top: 8, bottom: 5, width: 1, backgroundColor: '#987B82', opacity: 0.8 },
   playerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', zIndex: 2 },
-  player: { alignItems: 'center', width: '29%', minHeight: 105 },
+  player: { alignItems: 'center', width: '29%', minHeight: 111 },
+  avatarShadow: { borderRadius: 34, padding: 2, backgroundColor: '#3D303D', shadowColor: '#F0D5A1', shadowOpacity: 0.24, shadowRadius: 7, elevation: 3 },
   avatarRing: { width: 57, height: 57, borderRadius: 29, borderWidth: 2, borderColor: '#E2C18A', padding: 3, backgroundColor: '#765B69', alignItems: 'center', justifyContent: 'center' },
   guestRing: { borderColor: '#C9A6C9' },
   avatar: { width: 45, height: 45, borderRadius: 23, backgroundColor: '#8D7180', alignItems: 'center', justifyContent: 'center' },
@@ -219,8 +243,11 @@ const styles = StyleSheet.create({
   bottleRing: { width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: '#E2C18A', alignItems: 'center', justifyContent: 'center', backgroundColor: '#342A35' },
   bottleIcon: { fontSize: 34 },
   tableLabel: { color: '#F0D8AD', fontSize: 7, letterSpacing: 1.6, fontWeight: '900', marginTop: 5 },
-  tableBase: { height: 23, marginHorizontal: 4, marginTop: -1, borderTopLeftRadius: 80, borderTopRightRadius: 80, backgroundColor: '#A28A83', borderTopWidth: 2, borderColor: '#D8B987', overflow: 'hidden' },
-  tableShine: { height: 2, backgroundColor: '#F0DDBD', marginHorizontal: 28, opacity: 0.75 },
+  tableBase: { height: 25, marginHorizontal: 0, marginTop: -1, borderTopLeftRadius: 95, borderTopRightRadius: 95, backgroundColor: '#D0C8C0', borderTopWidth: 3, borderColor: '#E2C18A', overflow: 'hidden' },
+  tableVeinOne: { position: 'absolute', top: 8, left: 30, width: 92, height: 1, backgroundColor: '#9E9691', opacity: 0.55, transform: [{ rotate: '-8deg' }] },
+  tableVeinTwo: { position: 'absolute', top: 14, right: 48, width: 74, height: 1, backgroundColor: '#A99C96', opacity: 0.45, transform: [{ rotate: '7deg' }] },
+  tableShine: { height: 2, backgroundColor: '#FFF8EA', marginHorizontal: 28, opacity: 0.9 },
+  tableFrontEdge: { height: 5, marginHorizontal: 13, marginTop: -1, borderBottomLeftRadius: 12, borderBottomRightRadius: 12, backgroundColor: '#A98762', borderBottomWidth: 1, borderColor: '#E7CFA7' },
   demoNote: { color: '#E5D4D5', fontSize: 8, textAlign: 'center', marginTop: 8, lineHeight: 12 },
   pointsPanel: { backgroundColor: '#29212B', borderRadius: 15, padding: 12, marginTop: 10, borderWidth: 1, borderColor: '#655064' },
   pointsTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
