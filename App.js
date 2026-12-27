@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import NaviDestinyGame from './src/NaviDestinyGame';
 import {
   View, Text, Image, StyleSheet, ScrollView, TouchableOpacity,
   TextInput, StatusBar, Alert, BackHandler
@@ -41,6 +42,7 @@ const people = [
 export default function App() {
   const [page, setPage] = useState('home');
   const [history, setHistory] = useState([]);
+  const [showDestiny, setShowDestiny] = useState(false);
 
   function navigate(nextPage) {
     if (nextPage === page) return;
@@ -474,6 +476,9 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.content}>
           <Header title="Stanza live" />
           {activeRoom ? (
+            showDestiny ? (
+              <NaviDestinyGame playerName={name} onExit={() => setShowDestiny(false)} />
+            ) : (
             <>
               <Text style={styles.logo}>{activeRoom.name}</Text>
               <View style={styles.hero}>
@@ -481,6 +486,7 @@ export default function App() {
                 <Text style={styles.heroTitle}>{activeRoom.topic}</Text>
                 <Text style={styles.heroText}>{activeRoom.participants.length} di {activeRoom.capacity} partecipanti</Text>
               </View>
+              <Button title="🎯 APRI NAVI DESTINY" onPress={() => setShowDestiny(true)} />
               <Text style={styles.section}>PARTECIPANTI</Text>
               <View style={styles.peopleGrid}>
                 {activeRoom.participants.map((person, i) => (
@@ -495,6 +501,7 @@ export default function App() {
               <Button title="🎁 REGALI" onPress={() => navigate('gifts')} />
               <Button title="ESCI DALLA STANZA" onPress={leaveRoom} secondary />
             </>
+            )
           ) : (
             <Button title="TORNA ALLE STANZE" onPress={() => navigate('rooms')} />
           )}
