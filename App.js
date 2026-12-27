@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity,
+  View, Text, Image, StyleSheet, ScrollView, TouchableOpacity,
   TextInput, StatusBar, Alert, BackHandler
 } from 'react-native';
 
@@ -8,6 +8,7 @@ const GOLD = '#E5BD72';
 const BG = '#090B12';
 const PANEL = '#171B2A';
 const WHITE = '#F5F1E8';
+const HOME_BG = '#09050E';
 
 const gifts = [
   { name: 'Rosa Regale', icon: '🌹', price: 50, level: 1, type: 'Romantici' },
@@ -77,7 +78,11 @@ export default function App() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([]);
-  const [rooms, setRooms] = useState([]);
+  const [rooms, setRooms] = useState([
+    { id: 'featured-golden', name: 'THE GOLDEN ROOM', topic: 'Gioco della Bottiglia • Musica • Chat', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] },
+    { id: 'featured-girls', name: 'Girls Night', topic: 'Una serata tra amiche', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] },
+    { id: 'featured-relax', name: 'Relax Time', topic: 'Musica e relax', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] }
+  ]);
   const [roomSearch, setRoomSearch] = useState('');
   const [roomFilter, setRoomFilter] = useState('Tutte');
   const [roomName, setRoomName] = useState('');
@@ -208,7 +213,7 @@ export default function App() {
     setRooms(prev => prev
       .map(r => r.id === activeRoomId
         ? { ...r, participants: r.participants.filter(p => p !== name) } : r)
-      .filter(r => r.participants.length > 0));
+      .filter(r => r.participants.length > 0 || r.id.startsWith('featured-')));
     setActiveRoomId(null);
     setHistory([]);
     setPage('rooms');
@@ -302,35 +307,97 @@ export default function App() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={BG} />
+      <StatusBar barStyle={'light-content'} backgroundColor={page === 'home' ? '#09050E' : BG} />
 
       {page === 'home' && (
-        <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.logo}>NAVI <Text style={styles.gold}>LIVE</Text></Text>
-          <Text style={styles.subtitle}>INCONTRI • AMICIZIE • DIVERTIMENTO</Text>
-          <Text style={styles.title}>Benvenuto su NAVI Live</Text>
-          <Text style={styles.description}>La tua community esclusiva 18+.</Text>
-
-          <View style={styles.hero}>
-            <Text style={styles.heroTag}>NAVI LIVE • VIP EXPERIENCE</Text>
-            <Text style={styles.heroTitle}>LA NOTTE È TUA</Text>
-            <Text style={styles.heroText}>Entra, incontra nuove persone e vivi la tua stanza live.</Text>
+        <ScrollView style={styles.homeScreen} contentContainerStyle={styles.homeContent} showsVerticalScrollIndicator={false}>
+          <View style={styles.luxTop}>
+            <TouchableOpacity style={styles.luxMenu} onPress={() => navigate('profile')}>
+              <Text style={styles.luxMenuText}>☰</Text>
+            </TouchableOpacity>
+            <View style={styles.luxBrand}>
+              <Text style={styles.luxCrown}>♛</Text>
+              <Text style={styles.luxLogo}>NAVI <Text style={styles.luxLogoLive}>LIVE</Text></Text>
+              <Text style={styles.luxTagline}>Incontri • Amicizie • Divertimento</Text>
+            </View>
+            <TouchableOpacity style={styles.luxBell} onPress={() => Alert.alert('Notifiche', 'Non hai nuove notifiche.')}>
+              <Text style={styles.luxBellIcon}>🔔</Text><Text style={styles.luxBellDot}>3</Text>
+            </TouchableOpacity>
           </View>
 
-          <LevelPanel />
+          <View style={styles.luxHero}>
+            <Image source={require('./Meta_AI_973633503_1179998038121192_4778728585011356593_n_20261227_000332.webp')} style={styles.luxHeroImage} resizeMode="stretch" />
+            <View style={styles.luxHeroShade} />
+            <View style={styles.luxHeroCopy}>
+              <Text style={styles.luxWelcome}>Benvenuto</Text>
+              <Text style={styles.luxWelcomeName}>in NAVI Live</Text>
+              <Text style={styles.luxHeroHeart}>♡</Text>
+            </View>
+            <TouchableOpacity style={styles.luxHeroButton} onPress={() => navigate('rooms')}>
+              <Text style={styles.luxHeroButtonIcon}>▶</Text>
+              <Text style={styles.luxHeroButtonText}>Entra nelle Stanze</Text>
+              <Text style={styles.luxHeroButtonArrow}>›</Text>
+            </TouchableOpacity>
+          </View>
 
-          <Text style={styles.section}>STANZE LIVE</Text>
-          <Text style={styles.smallText}>Scopri le stanze oppure creane una tutta tua.</Text>
-          <Button title="🔎 CERCA E SCOPRI LE STANZE" onPress={() => navigate('rooms')} />
-          <Button title="＋ CREA LA TUA STANZA" onPress={() => navigate('createRoom')} secondary />
+          <View style={styles.luxSectionHead}>
+            <Text style={styles.luxSectionTitle}>⭐ Stanze Live</Text>
+            <TouchableOpacity onPress={() => navigate('rooms')}><Text style={styles.luxSeeAll}>Vedi tutte ›</Text></TouchableOpacity>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.luxRoomRow}>
+            {[
+              {id:'featured-golden',name:'THE GOLDEN ROOM',sub:'Gioco della Bottiglia • Musica • Chat',image:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&auto=format&fit=crop&q=90',mark:'♛'},
+              {id:'featured-girls',name:'Girls Night',sub:'Una serata tra amiche',image:'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&auto=format&fit=crop&q=90',mark:'♥'},
+              {id:'featured-relax',name:'Relax Time',sub:'Musica e relax',image:'https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=900&auto=format&fit=crop&q=90',mark:'♫'}
+            ].map(item => {
+              const room = rooms.find(r => r.id === item.id);
+              const count = room ? room.participants.length : 0;
+              const capacity = room ? room.capacity : 8;
+              return (
+                <TouchableOpacity key={item.id} style={styles.luxRoomCard} onPress={() => room ? joinRoom(room) : navigate('rooms')}>
+                  <Image source={{uri:item.image}} style={styles.luxRoomImage} resizeMode="cover" />
+                  <View style={styles.luxRoomShade}/>
+                  <View style={styles.luxRoomOnline}><View style={styles.luxOnlineDot}/><Text style={styles.luxLiveBadgeText}>{count > 0 ? count + ' online' : 'LIVE'}</Text></View>
+                  <View style={styles.luxRoomCapacity}><Text style={styles.luxRoomCapacityText}>{count}/{capacity}</Text></View>
+                  <View style={styles.luxRoomCaption}>
+                    <Text style={styles.luxRoomName}>{item.mark} {item.name}</Text>
+                    <Text style={styles.luxRoomSub}>{item.sub}</Text>
+                    <View style={styles.luxRoomEnter}><Text style={styles.luxRoomEnterText}>Entra ›</Text></View>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
 
-          <Text style={styles.section}>LA TUA COMMUNITY</Text>
-          <Button title="🎁 CATALOGO REGALI" onPress={() => navigate('gifts')} />
-          <Button title="💬 CHAT" onPress={() => navigate('chat')} />
-          <Button title="👥 AMICI" onPress={() => navigate('friends')} />
-          <Button title="👤 PROFILO" onPress={() => navigate('profile')} />
-          <Button title="ACCEDI / REGISTRATI" onPress={() => navigate('login')} secondary />
-          <Text style={styles.footer}>NAVI LIVE • SOLO MAGGIORENNI 18+</Text>
+          <TouchableOpacity style={styles.luxBottleBanner} onPress={() => navigate('rooms')}>
+            <Image source={{uri:'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=1000&auto=format&fit=crop&q=90'}} style={styles.luxBottleImage} resizeMode="cover"/>
+            <View style={styles.luxBottleShade}/>
+            <View style={styles.luxBottleWords}>
+              <Text style={styles.luxBottleTitle}>Gioco della Bottiglia</Text>
+              <Text style={styles.luxBottleSub}>Sfida i tuoi amici!</Text>
+              <View style={styles.luxBottleButton}><Text style={styles.luxBottleButtonText}>Gioca ora  ▶</Text></View>
+            </View>
+          </TouchableOpacity>
+
+          <View style={styles.luxQuickRow}>
+            <TouchableOpacity style={styles.luxQuickItem} onPress={() => navigate('gifts')}><View style={styles.luxQuickCircle}><Text style={styles.luxQuickEmoji}>🌹</Text></View><Text style={styles.luxQuickLabel}>Regali</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.luxQuickItem} onPress={() => navigate('rooms')}><View style={styles.luxQuickCircle}><Text style={styles.luxQuickEmoji}>🎧</Text></View><Text style={styles.luxQuickLabel}>Musica</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.luxQuickItem} onPress={() => navigate('profile')}><View style={styles.luxQuickCircle}><Text style={styles.luxQuickEmoji}>💎</Text></View><Text style={styles.luxQuickLabel}>VIP</Text></TouchableOpacity>
+            <TouchableOpacity style={styles.luxQuickItem} onPress={() => navigate('rooms')}><View style={styles.luxQuickCircle}><Text style={styles.luxQuickEmoji}>🎮</Text></View><Text style={styles.luxQuickLabel}>Giochi</Text></TouchableOpacity>
+          </View>
+
+          <View style={styles.luxProfileBar}>
+            <View style={styles.luxProfileAvatar}><Image source={{uri:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&auto=format&fit=crop&q=85'}} style={styles.luxProfileAvatarImage}/></View>
+            <View style={styles.luxProfileInfo}>
+              <Text style={styles.luxProfileName}>{name === 'NAVI User' ? 'IvanNavi' : name}  👑</Text>
+              <Text style={styles.luxProfileLevel}>♟ Liv. {level}</Text>
+              <View style={styles.luxProfileProgress}><View style={[styles.luxProfileProgressFill,{width:progress+'%'}]}/></View>
+            </View>
+            <View style={styles.luxProfileCoin}><Text style={styles.luxCoinN}>N</Text></View>
+            <View><Text style={styles.luxCoinValue}>{coins.toLocaleString('it-IT')}</Text><Text style={styles.luxCoinLabel}>NAVICOIN</Text></View>
+            <TouchableOpacity onPress={() => Alert.alert('NAVICOIN', 'Il portafoglio e gli acquisti saranno attivati quando collegheremo i pagamenti.') }><Text style={styles.luxPlus}>＋</Text></TouchableOpacity>
+          </View>
+          <Text style={styles.luxFooter}>NAVI LIVE  •  SOLO MAGGIORENNI 18+</Text>
         </ScrollView>
       )}
 
@@ -545,13 +612,13 @@ export default function App() {
       )}
 
       {page !== 'login' && (
-        <View style={styles.navBar}>
+        <View style={[styles.navBar, page === 'home' && styles.homeNavBar]}>
           {[
             { key: 'home', icon: '⌂', label: 'HOME' },
-            { key: 'rooms', icon: '◉', label: 'LIVE' },
-            { key: 'chat', icon: '✉', label: 'CHAT' },
+            { key: 'rooms', icon: '▣', label: 'LIVE' },
+            { key: 'chat', icon: '▤', label: 'CHAT' },
             { key: 'gifts', icon: '♕', label: 'REGALI' },
-            { key: 'profile', icon: '●', label: 'PROFILO' }
+            { key: 'profile', icon: '♙', label: 'PROFILO' }
           ].map(item => (
             <TouchableOpacity
               key={item.key}
@@ -561,10 +628,10 @@ export default function App() {
                 setPage(item.key);
               }}
             >
-              <Text style={[styles.navIcon, page === item.key && styles.navActive]}>
+              <Text style={[styles.navIcon, page === item.key && styles.navActive, page === 'home' && styles.homeNavIcon, page === 'home' && page === item.key && styles.homeNavSelected]}>
                 {item.icon}
               </Text>
-              <Text style={[styles.navText, page === item.key && styles.navActive]}>
+              <Text style={[styles.navText, page === item.key && styles.navActive, page === 'home' && styles.homeNavText, page === 'home' && page === item.key && styles.homeNavSelected]}>
                 {item.label}
               </Text>
             </TouchableOpacity>
@@ -576,6 +643,98 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  homeScreen: { flex: 1, backgroundColor: '#08030D' },
+  homeContent: { paddingHorizontal: 13, paddingTop: 5, paddingBottom: 112 },
+  luxTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2, minHeight: 70 },
+  luxMenu: { width: 34, height: 38, alignItems: 'center', justifyContent: 'center' },
+  luxMenuText: { color: '#F6D17A', fontSize: 22, fontWeight: '700' },
+  luxBell: { width: 34, height: 38, alignItems: 'center', justifyContent: 'center', marginRight: 2 },
+  luxBellIcon: { color: '#F6D17A', fontSize: 17 },
+  luxBellDot: { position: 'absolute', top: -3, right: -3, backgroundColor: '#D92D54', color: '#FFF', fontSize: 8, fontWeight: '900', minWidth: 14, height: 14, borderRadius: 7, textAlign: 'center', overflow: 'hidden' },
+  luxBrand: { flex: 1, alignItems: 'center', paddingRight: 3 },
+  luxCrown: { color: '#F6CB65', fontSize: 24, marginBottom: -8 },
+  luxLogo: { color: '#F7D88A', fontSize: 27, fontWeight: '900', letterSpacing: 2, textShadowColor: '#A66BDE', textShadowRadius: 9 },
+  luxLogoLive: { fontSize: 19, letterSpacing: 3 },
+  luxTagline: { color: '#F2D18A', fontSize: 9, letterSpacing: 0.4, marginTop: 1 },
+  luxAccount: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1C1027', borderWidth: 1, borderColor: '#C79A4D', borderRadius: 28, paddingHorizontal: 7, paddingVertical: 6 },
+  luxAvatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#68428A', borderWidth: 1, borderColor: '#E8C66E', alignItems: 'center', justifyContent: 'center' },
+  luxAvatarText: { color: '#FFF0C2', fontSize: 17, fontWeight: '900' },
+  luxAccountInfo: { marginHorizontal: 5 },
+  luxAccountName: { color: '#FFF0D0', fontSize: 9, fontWeight: '800' },
+  luxAccountLevel: { color: '#E9C66D', fontSize: 8, marginTop: 2 },
+  luxCoin: { width: 25, height: 25, borderRadius: 13, backgroundColor: '#DDAE36', alignItems: 'center', justifyContent: 'center', marginLeft: 3, borderWidth: 1, borderColor: '#FFE7A0' },
+  luxCoinN: { color: '#5A3510', fontWeight: '900', fontSize: 15 },
+  luxCoinValue: { color: '#FFF0C2', fontSize: 10, fontWeight: '900' },
+  luxCoinLabel: { color: '#D9C08D', fontSize: 6 },
+  luxPlus: { color: '#F8D77C', fontSize: 20, marginLeft: 5 },
+  luxHero: { height: 325, borderRadius: 0, overflow: 'hidden', borderWidth: 0, marginHorizontal: -13, marginBottom: 12, backgroundColor: '#28112D', justifyContent: 'flex-end' },
+  luxHeroImage: { position: 'absolute', width: '100%', height: '260%', top: -70 },
+  luxHeroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: '#16051A35' },
+  luxHeroBrand: { alignItems: 'center', marginBottom: 14 },
+  luxHeroCopy: { position: 'absolute', right: 7, top: 70, width: '48%', alignItems: 'center', opacity: 0 },
+  luxHeroHeart: { color: '#FFD36B', fontSize: 55, lineHeight: 62, textShadowColor: '#F3A5FF', textShadowRadius: 14 },
+  luxAgePill: { position: 'absolute', left: 12, right: 12, bottom: 63, backgroundColor: '#120A19DD', borderWidth: 1, borderColor: '#D9A94F', borderRadius: 14, paddingVertical: 8, alignItems: 'center' },
+  luxAgePillText: { color: '#F8D88B', fontSize: 9, fontWeight: '900', letterSpacing: 1 },
+  luxWelcome: { color: '#FBE8FF', fontSize: 24, fontStyle: 'italic', fontWeight: '600', textShadowColor: '#B44EFF', textShadowRadius: 12 },
+  luxWelcomeName: { color: '#F7C9FF', fontSize: 34, fontStyle: 'italic', fontWeight: '900', textShadowColor: '#A22FFF', textShadowRadius: 18 },
+  luxHeroButton: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', width: '82%', justifyContent: 'center', marginBottom: 15, backgroundColor: 'transparent', borderRadius: 28, paddingVertical: 12, paddingHorizontal: 12, borderWidth: 0, elevation: 0, opacity: 0 },
+  luxHeroButtonIcon: { color: '#4B2B17', fontSize: 18, marginRight: 8 },
+  luxHeroButtonText: { color: '#28131C', fontSize: 14, fontWeight: '900' },
+  luxHeroButtonArrow: { color: '#4B2B17', fontSize: 17, marginLeft: 12 },
+  luxHeroLive: { position: 'absolute', right: 12, bottom: 10, color: '#FFE6B1', fontSize: 9, fontWeight: '900' },
+  luxSectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, marginTop: 2 },
+  luxSectionTitle: { color: '#FFF0D0', fontSize: 20, fontWeight: '900' },
+  luxPurple: { color: '#D67BFF' },
+  luxSeeAll: { color: '#E4B7FF', fontSize: 10, fontWeight: '800' },
+  luxRoomRow: { flexDirection: 'row', paddingBottom: 7, paddingRight: 4, marginBottom: 8 },
+  luxRoomCard: { width: 174, height: 166, marginRight: 10, borderRadius: 15, overflow: 'hidden', borderWidth: 1.5, borderColor: '#E8B95D', backgroundColor: '#28112D' },
+  luxRoomImage: { width: '100%', height: '100%', position: 'absolute' },
+  luxRoomShade: { ...StyleSheet.absoluteFillObject, backgroundColor: '#10051655' },
+  luxRoomOnline: { position: 'absolute', top: 9, left: 9, flexDirection: 'row', alignItems: 'center', backgroundColor: '#09070DDC', borderRadius: 12, paddingHorizontal: 8, paddingVertical: 5 },
+  luxOnlineDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#49E07B', marginRight: 5 },
+  luxRoomCapacity: { position: 'absolute', top: 9, right: 9, backgroundColor: '#09070DDC', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 5 },
+  luxRoomCapacityText: { color: '#FFF', fontSize: 10, fontWeight: '900' },
+  luxRoomEnter: { alignSelf: 'flex-end', backgroundColor: '#F1C45A', borderRadius: 18, paddingHorizontal: 15, paddingVertical: 6, marginTop: 7 },
+  luxRoomEnterText: { color: '#27121D', fontSize: 11, fontWeight: '900' },
+  luxLiveBadge: { position: 'absolute', top: 7, left: 6, backgroundColor: '#B7194D', borderRadius: 9, paddingHorizontal: 6, paddingVertical: 3 },
+  luxLiveBadgeText: { color: '#FFF', fontSize: 7, fontWeight: '900' },
+  luxRoomEye: { position: 'absolute', top: 8, right: 5, color: '#FFF', fontSize: 8, fontWeight: '900' },
+  luxRoomCaption: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: '#160719E8', paddingVertical: 7, paddingHorizontal: 8 },
+  luxRoomName: { color: '#F8D88B', fontSize: 10, fontWeight: '900' },
+  luxRoomSub: { color: '#FFF0DF', fontSize: 8, marginTop: 2 },
+  luxRoomPeople: { color: '#FFF', fontSize: 11, marginTop: 2 },
+  luxYourRooms: { marginTop: -8, marginBottom: 15, padding: 9, borderRadius: 10, backgroundColor: '#21102A' },
+  luxYourRoomsText: { color: '#DCC1E8', fontSize: 9, textAlign: 'center' },
+  luxBottleBanner: { height: 105, borderRadius: 17, overflow: 'hidden', borderWidth: 1.2, borderColor: '#B65BDD', marginBottom: 12, justifyContent: 'center', backgroundColor: '#28102F' },
+  luxBottleImage: { position: 'absolute', width: '100%', height: '100%' },
+  luxBottleShade: { ...StyleSheet.absoluteFillObject, backgroundColor: '#21052D99' },
+  luxBottleWords: { paddingLeft: 15, width: '78%' },
+  luxBottleTitle: { color: '#F7D58A', fontSize: 18, fontStyle: 'italic', fontWeight: '700' },
+  luxBottleSub: { color: '#EEDAF7', fontSize: 12, marginTop: 4 },
+  luxBottleButton: { backgroundColor: '#F1C45A', borderRadius: 18, alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 7, marginTop: 9 },
+  luxBottleButtonText: { color: '#27121D', fontSize: 10, fontWeight: '900' },
+  luxBottleEmoji: { position: 'absolute', right: 12, top: 34, fontSize: 56 },
+  luxQuickRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12, paddingTop: 2 },
+  luxQuickItem: { width: '23.5%', alignItems: 'center', backgroundColor: '#170E20', borderWidth: 1.2, borderColor: '#C89554', borderRadius: 14, paddingVertical: 8 },
+  luxQuickCircle: { width: 45, height: 43, borderRadius: 10, backgroundColor: 'transparent', borderWidth: 0, alignItems: 'center', justifyContent: 'center' },
+  luxQuickEmoji: { color: '#E9B8FF', fontSize: 31, textShadowColor: '#B34DFF', textShadowRadius: 9 },
+  luxQuickLabel: { color: '#F3E5F8', fontSize: 10, fontWeight: '700', marginTop: 2 },
+  luxCreateRoom: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1A1025', borderWidth: 1, borderColor: '#A67A4A', borderRadius: 16, padding: 13, marginBottom: 12 },
+  luxCreateIcon: { color: '#F5CE6B', fontSize: 27, marginRight: 12 },
+  luxCreateTitle: { color: '#FFE5A0', fontSize: 13, fontWeight: '900' },
+  luxCreateSub: { color: '#D2BBD9', fontSize: 9, marginTop: 4 },
+  luxCreateArrow: { color: '#F5CE6B', fontSize: 25 },
+  luxProfileBar: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#1A1028', borderWidth: 1.5, borderColor: '#B45DDB', borderRadius: 24, padding: 8, marginTop: 2, marginBottom: 7, elevation: 8 },
+  luxProfileAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#654080', borderWidth: 2, borderColor: '#F4CB67', alignItems: 'center', justifyContent: 'center', marginRight: 8, overflow: 'hidden' },
+  luxProfileAvatarText: { color: '#FFF1C7', fontSize: 23, fontWeight: '900' },
+  luxProfileAvatarImage: { width: '100%', height: '100%' },
+  luxProfileInfo: { flex: 1, marginRight: 8 },
+  luxProfileName: { color: '#FFF0D0', fontSize: 12, fontWeight: '900' },
+  luxProfileLevel: { color: '#E9C66D', fontSize: 9, marginTop: 2 },
+  luxProfileProgress: { height: 5, backgroundColor: '#44304E', borderRadius: 5, marginTop: 5, overflow: 'hidden' },
+  luxProfileProgressFill: { height: 5, backgroundColor: '#C05BFA', borderRadius: 5 },
+  luxProfileCoin: { width: 29, height: 29, borderRadius: 15, backgroundColor: '#DDAE36', alignItems: 'center', justifyContent: 'center', marginLeft: 3, borderWidth: 1, borderColor: '#FFE7A0', marginRight: 5 },
+  luxFooter: { color: '#B99FC8', fontSize: 8, textAlign: 'center', letterSpacing: 1.5, marginTop: 8 },
   container: { flex: 1, backgroundColor: BG },
   content: { padding: 18, paddingBottom: 110 },
   hero: { backgroundColor: '#17172B', borderRadius: 18, padding: 20, marginVertical: 14, borderWidth: 1, borderColor: '#7658A6' },
@@ -583,6 +742,10 @@ const styles = StyleSheet.create({
   heroTitle: { color: GOLD, fontSize: 25, fontWeight: '900', textAlign: 'center', marginVertical: 12 },
   heroText: { color: WHITE, fontSize: 13, textAlign: 'center', lineHeight: 20 },
   navBar: { position: 'absolute', bottom: 0, left: 0, right: 0, minHeight: 70, backgroundColor: '#101321', borderTopWidth: 1, borderTopColor: '#7658A6', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingHorizontal: 4, paddingBottom: 8, paddingTop: 6 },
+  homeNavBar: { backgroundColor: '#100A16', borderTopColor: '#C99B4B', borderTopWidth: 1, elevation: 12 },
+  homeNavIcon: { color: '#C8B7D1' },
+  homeNavText: { color: '#C8B7D1' },
+  homeNavSelected: { color: '#FFD66E', fontWeight: '900' },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   navIcon: { color: '#A99BBE', fontSize: 22, marginBottom: 3 },
   navText: { color: '#A99BBE', fontSize: 9, fontWeight: 'bold' },
