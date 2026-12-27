@@ -213,7 +213,7 @@ export default function App() {
     setRooms(prev => prev
       .map(r => r.id === activeRoomId
         ? { ...r, participants: r.participants.filter(p => p !== name) } : r)
-      .filter(r => r.participants.length > 0));
+      .filter(r => r.participants.length > 0 || r.id.startsWith('featured-')));
     setActiveRoomId(null);
     setHistory([]);
     setPage('rooms');
@@ -321,7 +321,7 @@ export default function App() {
               <Text style={styles.luxTagline}>Incontri • Amicizie • Divertimento</Text>
             </View>
             <TouchableOpacity style={styles.luxBell} onPress={() => Alert.alert('Notifiche', 'Non hai nuove notifiche.')}>
-              <Text style={styles.luxBellIcon}>♟</Text><Text style={styles.luxBellDot}>3</Text>
+              <Text style={styles.luxBellIcon}>🔔</Text><Text style={styles.luxBellDot}>3</Text>
             </TouchableOpacity>
           </View>
 
@@ -396,7 +396,7 @@ export default function App() {
             </View>
             <View style={styles.luxProfileCoin}><Text style={styles.luxCoinN}>N</Text></View>
             <View><Text style={styles.luxCoinValue}>{coins.toLocaleString('it-IT')}</Text><Text style={styles.luxCoinLabel}>NAVICOIN</Text></View>
-            <TouchableOpacity onPress={() => navigate('gifts')}><Text style={styles.luxPlus}>＋</Text></TouchableOpacity>
+            <TouchableOpacity onPress={() => Alert.alert('NAVICOIN', 'Il portafoglio e gli acquisti saranno attivati quando collegheremo i pagamenti.') }><Text style={styles.luxPlus}>＋</Text></TouchableOpacity>
           </View>
           <Text style={styles.luxFooter}>NAVI LIVE  •  SOLO MAGGIORENNI 18+</Text>
         </ScrollView>
