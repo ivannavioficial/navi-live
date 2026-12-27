@@ -85,7 +85,7 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
       <View style={styles.lounge}>
         <View style={styles.loungeTop}>
           <View><Text style={styles.loungeEyebrow}>NAVI LIVE • 18+</Text><Text style={styles.loungeTitle}>VIP LOUNGE</Text></View>
-          <View style={styles.livePill}><View style={styles.liveDot}/><Text style={styles.liveText}>LIVE</Text></View>
+          <View style={styles.livePill}><View style={styles.liveDot}/><Text style={styles.liveText}>ANTEPRIMA</Text></View>
         </View>
         <Text style={styles.loungeSub}>Una serata speciale comincia da qui</Text>
         <View style={styles.scene}>
