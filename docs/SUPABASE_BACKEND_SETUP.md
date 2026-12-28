@@ -33,17 +33,17 @@ The migration does not enable public access to private rooms, payment processing
 7. In Database → Publications / Realtime, enable only the room tables needed for public room snapshots (rooms, room_members, game_rounds, room_gifts). Do not publish private_choices. Use authorized private Broadcast channels for private game choices and consent events.
 8. Check that RLS is enabled on every exposed table and test access using two separate authenticated test accounts.
 
-## Connect Expo
+## Connect Expo (manual path)
 
-After the project exists, connect it from the Codespaces terminal in the NAVI Live repository:
+The EAS Supabase integration may be unavailable for some Expo account permissions. The app now has a React Native Supabase client in `lib/supabase.js`, using AsyncStorage for persistent authentication. Dependencies are listed in `package.json`.
 
-```bash
-eas integrations:supabase:connect
-```
+1. In Codespaces, switch to `navi-destiny-foundation` and install dependencies with `npm install`.
+2. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_SUPABASE_URL` to this project's URL and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to its publishable key.
+3. `.env` is ignored by Git. Never commit it.
+4. Restart Expo after changing `.env` so the public environment variables are loaded.
+5. The client must be imported by the app feature that needs it; merely adding this file does not turn the existing local room/game screens into multiplayer.
 
-Approve the Supabase connection in the browser and select the project and Europe region. The Expo integration installs the client dependencies and configures the public URL and publishable key as Expo environment variables.
-
-If using the manual path instead, follow the official Expo guide and install the compatible SDK dependencies with `npx expo install`. Only the Supabase project URL and publishable key may be exposed to the app. Never put a database password, service-role key, secret key or payment secret in the app, EAS public variables, or Git.
+Only the Supabase project URL and publishable key may be exposed to the app. Never put a database password, service-role key, secret key or payment secret in the app, EAS public variables, or Git.
 
 ## Important implementation boundary
 
