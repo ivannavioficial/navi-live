@@ -61,7 +61,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $navi$
 declare
   v_room uuid;
 begin
@@ -71,7 +71,7 @@ begin
   where id = v_room;
   return v_room;
 end;
-$;
+$navi$;
 
 revoke all on function public.create_public_room(text, text, integer) from public, anon;
 grant execute on function public.create_public_room(text, text, integer) to authenticated;
