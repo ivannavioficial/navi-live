@@ -487,7 +487,7 @@ export default function App() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.roomTitle}>{r.name}</Text>
                 <Text style={styles.smallText}>{r.topic}</Text>
-                <Text style={styles.online}>● {r.participants.length}/{r.capacity} persone • {r.capacity-r.participants.length} posti liberi</Text>
+                <Text style={styles.online}>● {r.occupied}/{r.capacity} persone • {r.capacity-r.occupied} posti liberi</Text>
                 <Text style={styles.smallText}>{r.access === 'Privata' ? '🔒 Privata' : '🌐 Pubblica'} • Creatore: {r.owner}</Text>
               </View>
               <Text style={styles.arrow}>›</Text>
@@ -637,7 +637,17 @@ export default function App() {
           <Text style={styles.avatarLarge}>👤</Text>
           <Text style={styles.title}>{name}</Text>
           <LevelPanel />
-          <Button title="MODIFICA NOME" onPress={() => Alert.alert('Profilo', 'La modifica del profilo online arriverà successivamente.')} />
+          {session ? (
+            <>
+              <Text style={styles.smallText}>Account: {session.user.email}</Text>
+              <Button title="ESCI DALL’ACCOUNT" onPress={async () => {
+                try { await signOut(); setActiveRoomId(null); setPage('home'); }
+                catch (error) { Alert.alert('Disconnessione', error.message || 'Impossibile uscire.'); }
+              }} secondary />
+            </>
+          ) : (
+            <Button title="ACCEDI / CREA ACCOUNT" onPress={() => { setAuthMode('login'); setPage('login'); }} />
+          )}
         </ScrollView>
       )}
 
@@ -663,16 +673,55 @@ export default function App() {
             value={password}
             onChangeText={setPassword}
           />
-          <Button title="ENTRA (DEMO)" onPress={() => {
+          {authMode === 'signup' && (
+            <TextInput
+              style={styles.input}
+              placeholder="Nome da mostrare"
+              placeholderTextColor="#A99582"
+              value={authDisplayName}
+              onChangeText={setAuthDisplayName}
+              maxLength={32}
+            />
+          )}
+          <Button title={authBusy ? 'ATTENDI...' : authMode === 'login' ? 'ACCEDI' : 'CREA ACCOUNT'} onPress={async () => {
+            if (authBusy) return;
             if (!email.trim() || !password.trim()) {
               Alert.alert('Attenzione', 'Inserisci email e password.');
               return;
             }
-            setName(email.split('@')[0] || 'NAVI User');
-            setHistory([]); setPage('home');
-            Alert.alert('Benvenuto!', 'Accesso dimostrativo. Non è ancora un account online.');
+            if (password.length < 6) {
+              Alert.alert('Password', 'Usa almeno 6 caratteri.');
+              return;
+            }
+            setAuthBusy(true);
+            try {
+              if (authMode === 'signup') {
+                const result = await signUp(email, password, authDisplayName || email.split('@')[0]);
+                if (!result.session) {
+                  Alert.alert('Controlla la tua email', 'Apri il messaggio di conferma ricevuto da Supabase. Dopo la conferma potrai accedere.');
+                } else {
+                  setHistory([]);
+                  setPage('home');
+                  Alert.alert('Benvenuto in NAVI Live', 'Account creato e accesso effettuato.');
+                }
+              } else {
+                await signIn(email, password);
+                setHistory([]);
+                setPage('home');
+                Alert.alert('Accesso riuscito', 'Sei entrato in NAVI Live.');
+              }
+            } catch (error) {
+              Alert.alert('Accesso NAVI', error.message || 'Operazione non riuscita.');
+            } finally {
+              setAuthBusy(false);
+            }
           }} />
-          <Text style={styles.smallText}>Registrazione reale e verifica 18+ da collegare al server.</Text>
+          <Button
+            title={authMode === 'login' ? 'NON HAI UN ACCOUNT? REGISTRATI' : 'HAI GIÀ UN ACCOUNT? ACCEDI'}
+            secondary
+            onPress={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}
+          />
+          <Text style={styles.smallText}>Account online Supabase. La verifica dell’età 18+ e le funzioni di gioco online saranno completate prima del lancio pubblico.</Text>
         </ScrollView>
       )}
 
