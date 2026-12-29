@@ -93,11 +93,7 @@ export default function App() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([]);
-  const [rooms, setRooms] = useState([
-    { id: 'featured-golden', name: 'THE GOLDEN ROOM', topic: 'Gioco della Bottiglia • NAVI DESTINY', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] },
-    { id: 'featured-girls', name: 'NAVI DESTINY • CARTE', topic: 'Carte del Destino • Sfida a due', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] },
-    { id: 'featured-relax', name: 'NAVI DESTINY • BACIO', topic: 'Sfida del bacio • Solo con doppio consenso', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] }
-  ]);
+  const [rooms, setRooms] = useState([]);
   const [roomSearch, setRoomSearch] = useState('');
   const [roomFilter, setRoomFilter] = useState('Tutte');
   const [roomName, setRoomName] = useState('');
@@ -108,6 +104,52 @@ export default function App() {
   const [joinPassword, setJoinPassword] = useState('');
   const [joinTarget, setJoinTarget] = useState(null);
   const [activeRoomId, setActiveRoomId] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const applySession = currentSession => {
+      if (!mounted) return;
+      setSession(currentSession);
+      if (currentSession?.user) {
+        const displayName = currentSession.user.user_metadata?.display_name
+          || currentSession.user.email?.split('@')[0]
+          || 'NAVI Player';
+        setName(displayName);
+      }
+    };
+    const unsubscribe = listenToAuthChanges(applySession);
+    getCurrentSession().then(applySession).catch(error => {
+      if (mounted) Alert.alert('Connessione NAVI', error.message || 'Impossibile verificare la sessione.');
+    });
+    return () => { mounted = false; unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    if (!session) {
+      setRooms([]);
+      return undefined;
+    }
+    let active = true;
+    const refreshRooms = async () => {
+      try {
+        const latestRooms = await listPublicRooms();
+        if (!active) return;
+        let roomMembers = null;
+        if (activeRoomId) {
+          try { roomMembers = await getRoomMembers(activeRoomId); } catch (_) { roomMembers = null; }
+        }
+        if (!active) return;
+        setRooms(latestRooms.map(room => room.id === activeRoomId && roomMembers
+          ? { ...room, participants: roomMembers.map(member => member.name), occupied: roomMembers.length }
+          : room));
+      } catch (error) {
+        if (active) Alert.alert('Stanze NAVI', error.message || 'Impossibile caricare le stanze online.');
+      }
+    };
+    refreshRooms();
+    const unsubscribe = subscribeToRoomChanges(refreshRooms);
+    return () => { active = false; unsubscribe(); };
+  }, [session?.user?.id, activeRoomId]);
 
   const level = Math.floor(xp / 100) + 1;
   const progress = xp % 100;
@@ -146,7 +188,7 @@ export default function App() {
   const visibleRooms = rooms.filter(r =>
     r.name.toLowerCase().includes(roomSearch.trim().toLowerCase()) &&
     (roomFilter === 'Tutte' ||
-     (roomFilter === 'Posti liberi' && r.participants.length < r.capacity) ||
+     (roomFilter === 'Posti liberi' && r.occupied < r.capacity) ||
      r.access === roomFilter)
   );
 
