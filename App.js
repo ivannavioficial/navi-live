@@ -55,6 +55,12 @@ export default function App() {
 
   function navigate(nextPage) {
     if (nextPage === page) return;
+    if (nextPage === 'rooms' && !session) {
+      setAuthMode('login');
+      setHistory(prev => [...prev, page]);
+      setPage('login');
+      return;
+    }
     setHistory(prev => [...prev, page]);
     setPage(nextPage);
   }
@@ -411,13 +417,13 @@ export default function App() {
               {id:'featured-relax',name:'NAVI DESTINY • BACIO',sub:'Sfida del bacio • Doppio consenso',image:'https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=900&auto=format&fit=crop&q=90',mark:'♫'}
             ].map(item => {
               const room = rooms.find(r => r.id === item.id);
-              const count = room ? room.participants.length : 0;
+              const count = room ? room.occupied : 0;
               const capacity = room ? room.capacity : 8;
               return (
                 <TouchableOpacity key={item.id} style={styles.luxRoomCard} onPress={() => room ? joinRoom(room) : navigate('rooms')}>
                   <Image source={{uri:item.image}} style={styles.luxRoomImage} resizeMode="cover" />
                   <View style={styles.luxRoomShade}/>
-                  <View style={styles.luxRoomOnline}><View style={styles.luxOnlineDot}/><Text style={styles.luxLiveBadgeText}>{count > 0 ? count + ' online' : 'LIVE'}</Text></View>
+                  <View style={styles.luxRoomOnline}><View style={styles.luxOnlineDot}/><Text style={styles.luxLiveBadgeText}>{room ? count + ' online' : 'SCOPRI'}</Text></View>
                   <View style={styles.luxRoomCapacity}><Text style={styles.luxRoomCapacityText}>{count}/{capacity}</Text></View>
                   <View style={styles.luxRoomCaption}>
                     <Text style={styles.luxRoomName}>{item.mark} {item.name}</Text>
