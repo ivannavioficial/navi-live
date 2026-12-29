@@ -22,6 +22,8 @@ Apply `supabase/migrations/202612280001_navi_live_foundation.sql` in the Supabas
 
 The migration does not enable public access to private rooms, payment processing, age verification, or a full game engine. Private-room invitation tokens, round resolution, server-authoritative scoring, NAVICOIN ledger and payment webhooks must be implemented in trusted Edge Functions / database functions before release.
 
+After the foundation migration, also apply `supabase/migrations/202612290001_navi_live_online_helpers.sql`. It creates a profile automatically for new signups, adds the authenticated `list_public_rooms` RPC with occupancy counts, and adds room tables to the Supabase Realtime publication when available. Do not publish `private_choices`.
+
 ## Create the Supabase project
 
 1. Open https://supabase.com/dashboard and sign in or create an account.
@@ -41,12 +43,12 @@ The EAS Supabase integration may be unavailable for some Expo account permission
 2. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_SUPABASE_URL` to this project's URL and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to its publishable key.
 3. `.env` is ignored by Git. Never commit it.
 4. Restart Expo after changing `.env` so the public environment variables are loaded.
-5. The client must be imported by the app feature that needs it; merely adding this file does not turn the existing local room/game screens into multiplayer.
+5. The app imports `lib/naviBackend.js` for Supabase sign-in/sign-up, public room listing, room creation/join/leave, member snapshots and realtime room refreshes. Restart Expo after pulling these changes.
 
 Only the Supabase project URL and publishable key may be exposed to the app. Never put a database password, service-role key, secret key or payment secret in the app, EAS public variables, or Git.
 
 ## Important implementation boundary
 
-The current NAVI DESTINY screen remains a local preview until the client is wired to authenticated Supabase sessions and realtime room snapshots. Do not mark the game as LIVE or award real points from client state. The SQL foundation alone does not make multiplayer operational.
+Authentication and public room lifecycle are now wired to Supabase on `navi-destiny-foundation`, after both SQL migrations are applied. The NAVI DESTINY rounds, private choices, consent, scoring, gifts, chat, wallet and music are still local/demo or not implemented. Do not award real points or spend NAVICOIN from client state.
 
 Before public launch, add server-side round selection/reveal/result functions, consent timeouts, balloon tap validation, fairness weighting, points ledger writes, NAVICOIN purchases/debits, gift delivery, moderation, 18+ age assurance, privacy/legal flows, backups and load/security tests.
