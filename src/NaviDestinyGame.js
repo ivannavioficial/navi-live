@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { NAVI_DESTINY_CARDS, NAVI_LEVEL_THRESHOLDS, NAVI_LEVEL_REWARDS, NAVI_BOTTLES } from './naviDestinyConfig';
-import { getActiveDestinyRound, getDestinyRound, getMyDestinyChoice, subscribeToDestinyRounds, startDestinyRound, chooseDestinyChallenge, submitDestinyChoice, expireDestinyRound } from '../lib/naviBackend';
+import { getActiveDestinyRound, getDestinyRound, getMyDestinyChoice, getMyDestinyPoints, subscribeToDestinyRounds, startDestinyRound, chooseDestinyChallenge, submitDestinyChoice, expireDestinyRound } from '../lib/naviBackend';
 
 const GOLD = '#D9B778';
 const CREAM = '#F7F0E7';
@@ -36,10 +36,12 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
     let mounted = true;
     const refresh = async () => {
       try {
-        const round = await getActiveDestinyRound(roomId);
+        const [round, totalPoints] = await Promise.all([getActiveDestinyRound(roomId), getMyDestinyPoints()]);
         if (!mounted) return;
+        setPoints(totalPoints);
         setActiveRound(round || null);
         if (round) {
+          if (round.status === 'choosing' && round.challenge_type) setMode(round.challenge_type);
           const mine = await getMyDestinyChoice(round.id);
           if (mounted) setServerChoice(mine?.choice || null);
         } else {
@@ -59,6 +61,9 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
         if (mounted && round) {
           setActiveRound(round);
           if (round.status === 'completed' || round.status === 'cancelled') {
+            if (round.status === 'completed') {
+              try { setPoints(await getMyDestinyPoints()); } catch (_) {}
+            }
             setServerChoice(null);
             setMode('menu');
           } else {
