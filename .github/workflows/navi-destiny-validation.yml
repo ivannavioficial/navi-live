@@ -1,0 +1,31 @@
+name: NAVI DESTINY validation
+
+on:
+  pull_request:
+    branches:
+      - home-pro-luxury
+  push:
+    branches:
+      - navi-destiny-foundation
+
+permissions:
+  contents: read
+
+jobs:
+  android-bundle:
+    name: Android export and Expo checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Export Android bundle
+        run: npx expo export --platform android
+      - name: Check Expo project
+        run: npx expo-doctor
