@@ -1,6 +1,9 @@
 -- NAVI Live: auth profile bootstrap, public room listing and realtime publication.
 -- Run once in Supabase SQL Editor after 202612280001_navi_live_foundation.sql.
 
+alter table public.rooms
+  add column if not exists topic text not null default 'Gioco della Bottiglia • NAVI DESTINY';
+
 create or replace function public.handle_new_navi_profile()
 returns trigger
 language plpgsql
@@ -27,6 +30,7 @@ create or replace function public.list_public_rooms()
 returns table (
   id uuid,
   name text,
+  topic text,
   capacity smallint,
   occupied bigint,
   status text,
@@ -43,7 +47,7 @@ begin
   end if;
 
   return query
-    select r.id, r.name, r.capacity, count(m.user_id)::bigint, r.status, r.created_at
+    select r.id, r.name, r.topic, r.capacity, count(m.user_id)::bigint, r.status, r.created_at
     from public.rooms r
     left join public.room_members m on m.room_id = r.id
     where r.is_private = false and r.status <> 'closed'
@@ -51,6 +55,26 @@ begin
     order by r.last_activity_at desc;
 end;
 $$;
+
+create or replace function public.create_public_room(p_name text, p_topic text, p_capacity integer default 12)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_room uuid;
+begin
+  v_room := public.create_room(p_name, false, p_capacity);
+  update public.rooms
+  set topic = coalesce(nullif(trim(p_topic), ''), 'Gioco della Bottiglia • NAVI DESTINY')
+  where id = v_room;
+  return v_room;
+end;
+$;
+
+revoke all on function public.create_public_room(text, text, integer) from public, anon;
+grant execute on function public.create_public_room(text, text, integer) to authenticated;
 
 revoke all on function public.list_public_rooms() from public, anon;
 grant execute on function public.list_public_rooms() to authenticated;
