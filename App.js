@@ -214,7 +214,7 @@ export default function App() {
       return;
     }
     try {
-      const roomId = await createPublicRoom(cleanName, roomCapacity);
+      const roomId = await createPublicRoom(cleanName, roomTopic, roomCapacity);
       const latestRooms = await listPublicRooms();
       const members = await getRoomMembers(roomId);
       setRooms(latestRooms.map(room => room.id === roomId
