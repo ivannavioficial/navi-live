@@ -541,7 +541,7 @@ export default function App() {
           <Header title="Stanza live" />
           {activeRoom ? (
             showDestiny ? (
-              <NaviDestinyGame playerName={name} onExit={() => setShowDestiny(false)} />
+              <NaviDestinyGame playerName={name} roomId={activeRoomId} userId={session?.user?.id} onExit={() => setShowDestiny(false)} />
             ) : (
             <>
               <Text style={styles.logo}>{activeRoom.name}</Text>
