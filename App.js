@@ -192,93 +192,91 @@ export default function App() {
      r.access === roomFilter)
   );
 
-  function createRoom() {
+  async function createRoom() {
     const cleanName = roomName.trim();
     if (!cleanName) {
       Alert.alert('Nome mancante', 'Dai un nome alla tua stanza.');
       return;
     }
-    if (roomAccess === 'Privata' && roomPassword.trim().length < 4) {
-      Alert.alert('Password troppo corta', 'Inserisci almeno 4 caratteri.');
+    if (!session) {
+      setAuthMode('login');
+      setPage('login');
       return;
     }
-    const room = {
-      id: String(Date.now()),
-      name: cleanName,
-      topic: roomTopic.trim() || 'Una nuova serata insieme',
-      capacity: roomCapacity,
-      access: roomAccess,
-      password: roomAccess === 'Privata' ? roomPassword : '',
-      owner: name,
-      participants: [name]
-    };
-    setRooms(prev => [room, ...prev]);
-    setShowDestiny(false);
-    setActiveRoomId(room.id);
-    setRoomName('');
-    setRoomTopic('');
-    setRoomCapacity(8);
-    setRoomAccess('Pubblica');
-    setRoomPassword('');
-    setHistory([]);
-    setPage('room');
+    if (roomAccess === 'Privata') {
+      Alert.alert('Stanze private', 'L’accesso privato con invito sicuro sarà attivato in una fase successiva. Per ora crea una stanza pubblica.');
+      return;
+    }
+    try {
+      const roomId = await createPublicRoom(cleanName, roomCapacity);
+      const latestRooms = await listPublicRooms();
+      const members = await getRoomMembers(roomId);
+      setRooms(latestRooms.map(room => room.id === roomId
+        ? { ...room, participants: members.map(member => member.name), occupied: members.length }
+        : room));
+      setActiveRoomId(roomId);
+      setShowDestiny(false);
+      setRoomName('');
+      setRoomTopic('');
+      setRoomCapacity(8);
+      setRoomAccess('Pubblica');
+      setRoomPassword('');
+      setHistory([]);
+      setPage('room');
+    } catch (error) {
+      Alert.alert('Creazione stanza', error.message || 'Non è stato possibile creare la stanza.');
+    }
   }
 
-  function joinRoom(room) {
-    if (room.participants.includes(name)) {
+  async function joinRoom(room) {
+    if (!session) {
+      setAuthMode('login');
+      setPage('login');
+      return;
+    }
+    if (room.access === 'Privata') {
+      Alert.alert('Stanza privata', 'Questa stanza richiede un invito privato, funzione che stiamo preparando.');
+      return;
+    }
+    try {
+      await joinPublicRoom(room.id);
+      const [latestRooms, members] = await Promise.all([
+        listPublicRooms(),
+        getRoomMembers(room.id),
+      ]);
+      setRooms(latestRooms.map(item => item.id === room.id
+        ? { ...item, participants: members.map(member => member.name), occupied: members.length }
+        : item));
       setShowDestiny(false);
       setActiveRoomId(room.id);
       setHistory([]);
       setPage('room');
-      return;
+    } catch (error) {
+      Alert.alert('Ingresso nella stanza', error.message || 'Non è stato possibile entrare nella stanza.');
     }
-    if (room.participants.length >= room.capacity) {
-      Alert.alert('Stanza piena', 'Non ci sono più posti disponibili.');
-      return;
-    }
-    if (room.access === 'Privata') {
-      setJoinTarget(room);
-      setJoinPassword('');
-      return;
-    }
-    setRooms(prev => prev.map(r => r.id === room.id
-      ? { ...r, participants: [...r.participants, name] } : r));
-    setShowDestiny(false);
-    setActiveRoomId(room.id);
-    setHistory([]);
-    setPage('room');
   }
 
   function confirmPrivateJoin() {
-    if (!joinTarget) return;
-    if (joinPassword !== joinTarget.password) {
-      Alert.alert('Password errata', 'Controlla la password e riprova.');
-      return;
-    }
-    const target = joinTarget;
-    setRooms(prev => prev.map(r => r.id === target.id
-      ? { ...r, participants: [...r.participants, name] } : r));
-    setShowDestiny(false);
-    setActiveRoomId(target.id);
     setJoinTarget(null);
-    setJoinPassword('');
-    setHistory([]);
-    setPage('room');
+    Alert.alert('Stanze private', 'Gli inviti privati sicuri saranno attivati in una fase successiva.');
   }
 
-  function leaveRoom() {
+  async function leaveRoom() {
     setShowDestiny(false);
     if (!activeRoomId) {
       setPage('rooms');
       return;
     }
-    setRooms(prev => prev
-      .map(r => r.id === activeRoomId
-        ? { ...r, participants: r.participants.filter(p => p !== name) } : r)
-      .filter(r => r.participants.length > 0 || r.id.startsWith('featured-')));
-    setActiveRoomId(null);
-    setHistory([]);
-    setPage('rooms');
+    try {
+      await leavePublicRoom(activeRoomId);
+      const latestRooms = await listPublicRooms();
+      setRooms(latestRooms);
+      setActiveRoomId(null);
+      setHistory([]);
+      setPage('rooms');
+    } catch (error) {
+      Alert.alert('Uscita dalla stanza', error.message || 'Non è stato possibile uscire dalla stanza.');
+    }
   }
 
   function sendMessage() {
