@@ -26,6 +26,14 @@ create trigger on_auth_user_created_navi_profile
   after insert on auth.users
   for each row execute function public.handle_new_navi_profile();
 
+-- Backfill profiles for accounts that existed before this trigger was installed.
+insert into public.profiles (id, display_name)
+select
+  u.id,
+  coalesce(nullif(trim(u.raw_user_meta_data ->> 'display_name'), ''), split_part(u.email, '@', 1), 'NAVI Player')
+from auth.users u
+on conflict (id) do nothing;
+
 create or replace function public.list_public_rooms()
 returns table (
   id uuid,
