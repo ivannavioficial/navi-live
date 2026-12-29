@@ -499,7 +499,7 @@ export default function App() {
               <Text style={styles.arrow}>›</Text>
             </TouchableOpacity>
           ))}
-          <Text style={styles.smallText}>Demo locale: per condividere le stanze tra telefoni servirà il server online.</Text>
+          <Text style={styles.smallText}>Le stanze pubbliche sono caricate dal database NAVI Live. Partite, punteggi, chat e regali restano ancora in fase demo.</Text>
         </ScrollView>
       )}
 
