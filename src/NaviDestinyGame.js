@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { NAVI_DESTINY_CARDS, NAVI_LEVEL_THRESHOLDS, NAVI_LEVEL_REWARDS, NAVI_BOTTLES } from './naviDestinyConfig';
+import { getActiveDestinyRound, getDestinyRound, getMyDestinyChoice, subscribeToDestinyRounds, startDestinyRound, chooseDestinyChallenge, submitDestinyChoice, expireDestinyRound } from '../lib/naviBackend';
 
 const GOLD = '#D9B778';
 const CREAM = '#F7F0E7';
 const MUTED = '#C9B9B2';
 
-export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) {
+export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, userId, onExit }) {
   const [mode, setMode] = useState('menu');
   const [points, setPoints] = useState(0);
   const [selectedCard, setSelectedCard] = useState(null);
@@ -18,12 +19,57 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
   const [balloonFinished, setBalloonFinished] = useState(false);
   const [bottle, setBottle] = useState(NAVI_BOTTLES[0]);
   const [giftObjects, setGiftObjects] = useState([]);
+  const [activeRound, setActiveRound] = useState(null);
+  const [serverChoice, setServerChoice] = useState(null);
+  const [serverBusy, setServerBusy] = useState(false);
+  const [serverError, setServerError] = useState('');
+  const [serverNotice, setServerNotice] = useState('');
 
   const level = NAVI_LEVEL_THRESHOLDS.reduce((currentLevel, threshold, index) => points >= threshold ? index + 1 : currentLevel, 1);
   const nextThreshold = NAVI_LEVEL_THRESHOLDS[Math.min(level, NAVI_LEVEL_THRESHOLDS.length - 1)];
   const currentThreshold = NAVI_LEVEL_THRESHOLDS[level - 1] || 0;
   const progress = level >= 10 ? 100 : Math.max(0, Math.min(100, ((points - currentThreshold) / (nextThreshold - currentThreshold)) * 100));
   const reward = NAVI_LEVEL_REWARDS.find(item => item.level === level);
+
+  useEffect(() => {
+    if (!roomId || !userId) return undefined;
+    let mounted = true;
+    const refresh = async () => {
+      try {
+        const round = await getActiveDestinyRound(roomId);
+        if (!mounted) return;
+        setActiveRound(round || null);
+        if (round) {
+          const mine = await getMyDestinyChoice(round.id);
+          if (mounted) setServerChoice(mine?.choice || null);
+        } else {
+          setServerChoice(null);
+        }
+        setServerError('');
+      } catch (error) {
+        if (mounted) setServerError('Motore online non disponibile: ' + (error.message || 'controlla la migrazione Supabase.'));
+      }
+    };
+    refresh();
+    const unsubscribe = subscribeToDestinyRounds(roomId, async event => {
+      const id = event?.new?.id || event?.old?.id;
+      if (!id) return refresh();
+      try {
+        const round = await getDestinyRound(id);
+        if (mounted && round) {
+          setActiveRound(round.status === 'completed' || round.status === 'cancelled' ? round : round);
+          if (round.status === 'completed' || round.status === 'cancelled') setServerChoice(null);
+          else {
+            const mine = await getMyDestinyChoice(round.id);
+            if (mounted) setServerChoice(mine?.choice || null);
+          }
+        }
+      } catch (_) {
+        refresh();
+      }
+    });
+    return () => { mounted = false; unsubscribe(); };
+  }, [roomId, userId]);
 
   useEffect(() => {
     if (!balloonRunning) return undefined;
@@ -35,6 +81,49 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
     const timer = setTimeout(() => setSeconds(value => value - 1), 1000);
     return () => clearTimeout(timer);
   }, [balloonRunning, seconds]);
+
+  async function beginServerRound() {
+    if (!roomId) return setServerError('Questa partita non è collegata a una stanza online.');
+    setServerBusy(true); setServerError(''); setServerNotice('');
+    try {
+      const roundId = await startDestinyRound(roomId);
+      const round = await getDestinyRound(roundId);
+      setActiveRound(round);
+      setServerNotice('Turno creato: i due giocatori selezionati possono scegliere la sfida.');
+    } catch (error) {
+      setServerError(error.message || 'Impossibile iniziare il turno.');
+    } finally { setServerBusy(false); }
+  }
+
+  async function beginServerChallenge(challenge) {
+    if (!activeRound || !userId || ![activeRound.player_one, activeRound.player_two].includes(userId)) {
+      setServerError('Attendi: in questo turno possono scegliere soltanto i due giocatori selezionati.');
+      return;
+    }
+    setServerBusy(true); setServerError(''); setServerNotice('');
+    try {
+      await chooseDestinyChallenge(activeRound.id, challenge);
+      const round = await getDestinyRound(activeRound.id);
+      setActiveRound(round);
+      setMode(challenge);
+      setServerChoice(null);
+      setServerNotice('Sfida scelta. Ora entrambi i giocatori devono rispondere in privato.');
+    } catch (error) { setServerError(error.message || 'Impossibile selezionare la sfida.'); }
+    finally { setServerBusy(false); }
+  }
+
+  async function submitServerChoice(choice) {
+    if (!activeRound || serverChoice || serverBusy) return;
+    setServerBusy(true); setServerError(''); setServerNotice('');
+    try {
+      const result = await submitDestinyChoice(activeRound.id, choice);
+      setServerChoice(choice);
+      setServerNotice(result?.status === 'completed' ? 'Entrambe le risposte sono state registrate.' : 'Risposta privata registrata. Aspettiamo l’altro giocatore.');
+      const round = await getDestinyRound(activeRound.id);
+      setActiveRound(round);
+    } catch (error) { setServerError(error.message || 'Risposta non inviata.'); }
+    finally { setServerBusy(false); }
+  }
 
   function backToMenu() {
     setMode('menu');
@@ -49,13 +138,13 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', onExit }) 
 
   function chooseCard(card) {
     setSelectedCard(card);
-    // In this preview we only record the local player's private choice.
-    // The opponent's choice and simultaneous reveal must come from the live server.
-    setCardResult({ status: 'waiting' });
+    if (roomId && activeRound?.status === 'choosing') submitServerChoice(card.id);
+    else setCardResult({ status: 'waiting' });
   }
 
   function chooseKiss(accepted) {
     setKissChoice(accepted);
+    if (roomId && activeRound?.status === 'choosing') submitServerChoice(accepted ? 'yes' : 'no');
   }
 
   function startBalloons() {
