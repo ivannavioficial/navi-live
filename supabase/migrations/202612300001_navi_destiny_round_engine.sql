@@ -35,27 +35,31 @@ begin
     where room_id = p_room_id and status in ('selecting','choosing')
   ) then raise exception 'round_already_active'; end if;
 
-  -- Recent selections receive 10% weight for the next two rounds.
+  -- Players selected in either of the last two completed rounds receive
+  -- a 10% selection weight; each room member appears exactly once.
   select array_agg(candidate.user_id order by candidate.weighted_rank desc)
     into v_players
   from (
     select m.user_id,
-      power(random(), case when recent.user_id is null then 1.0 else 10.0 end) as weighted_rank
+      random() * case when recent.recent_count > 0 then 0.1 else 1.0 end as weighted_rank
     from public.room_members m
     left join lateral (
-      select m.user_id as user_id
+      select count(*) as recent_count
       from (
-        select gr.player_one as user_id, gr.started_at
-        from public.game_rounds gr
-        where gr.room_id = p_room_id and gr.status = 'completed'
-        union all
-        select gr.player_two as user_id, gr.started_at
-        from public.game_rounds gr
-        where gr.room_id = p_room_id and gr.status = 'completed'
-      ) selections
-      where selections.user_id = m.user_id
-      order by selections.started_at desc
-      limit 2
+        select selections.user_id
+        from (
+          select gr.player_one as user_id, gr.started_at
+          from public.game_rounds gr
+          where gr.room_id = p_room_id and gr.status = 'completed'
+          union all
+          select gr.player_two as user_id, gr.started_at
+          from public.game_rounds gr
+          where gr.room_id = p_room_id and gr.status = 'completed'
+        ) selections
+        order by selections.started_at desc
+        limit 4
+      ) recent_selections
+      where recent_selections.user_id = m.user_id
     ) recent on true
     where m.room_id = p_room_id
   ) candidate;
