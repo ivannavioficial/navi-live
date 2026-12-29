@@ -173,7 +173,7 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
       <View style={styles.lounge}>
         <View style={styles.loungeTop}>
           <View><Text style={styles.loungeEyebrow}>NAVI LIVE • 18+</Text><Text style={styles.loungeTitle}>VIP LOUNGE</Text></View>
-          <View style={styles.livePill}><View style={styles.liveDot}/><Text style={styles.liveText}>ANTEPRIMA</Text></View>
+          <View style={styles.livePill}><View style={styles.liveDot}/><Text style={styles.liveText}>{roomId ? 'ONLINE' : 'ANTEPRIMA'}</Text></View>
         </View>
         <Text style={styles.loungeSub}>Una serata speciale comincia da qui</Text>
         <View style={styles.scene}>
@@ -215,7 +215,7 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
           </View>
           <View style={styles.tableFrontEdge}/>
         </View>
-        <Text style={styles.demoNote}>Anteprima locale: il secondo partecipante e il multiplayer online saranno collegati al server.</Text>
+        <Text style={styles.demoNote}>{roomId ? (activeRound?.status === 'choosing' ? 'Turno online attivo · risposte segrete' : activeRound?.status === 'selecting' ? 'Due giocatori selezionati · scegliete la sfida' : activeRound?.status === 'completed' ? 'Turno completato · risultato rivelato' : 'Stanza online · in attesa di un nuovo turno') : 'Anteprima locale: entra in una stanza online per giocare con altri partecipanti.'}</Text>
       </View>
 
       <View style={styles.pointsPanel}>
@@ -227,10 +227,16 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
       {mode === 'menu' && (
         <View style={styles.modePanel}>
           <Text style={styles.sectionTitle}>SCEGLI LA TUA SFIDA</Text>
-          <TouchableOpacity style={styles.modeButton} onPress={() => setMode('cards')}>
+          {roomId ? <TouchableOpacity style={styles.acceptButton} disabled={serverBusy || (activeRound && ['selecting','choosing'].includes(activeRound.status))} onPress={beginServerRound}><Text style={styles.buttonText}>{serverBusy ? 'ATTENDI...' : activeRound && ['selecting','choosing'].includes(activeRound.status) ? 'TURNO ONLINE IN CORSO' : '🎲 ESTRAI I DUE GIOCATORI'}</Text></TouchableOpacity> : null}
+          {activeRound?.status === 'selecting' ? <Text style={styles.instruction}>I due giocatori selezionati devono scegliere Carte del Destino oppure Il Bacio.</Text> : null}
+          {activeRound?.status === 'choosing' ? <Text style={styles.instruction}>Sfida attiva: {activeRound.challenge_type === 'kiss' ? 'IL BACIO' : 'CARTE DEL DESTINO'}. I due giocatori rispondono in segreto.</Text> : null}
+          {activeRound?.status === 'completed' ? <View style={styles.result}><Text style={styles.resultTitle}>TURNO COMPLETATO</Text><Text style={styles.resultText}>{activeRound.result?.points_each || 0} punti a testa</Text><Text style={styles.resultText}>{activeRound.result?.challenge === 'kiss' ? (activeRound.result?.points_each ? 'Entrambi hanno accettato il bacio.' : 'Nessuna penalità: il bacio non è stato confermato da entrambi.') : 'Le carte sono state rivelate.'}</Text></View> : null}
+          {serverNotice ? <Text style={styles.instruction}>{serverNotice}</Text> : null}
+          {serverError ? <Text style={styles.errorText}>{serverError}</Text> : null}
+          <TouchableOpacity style={styles.modeButton} onPress={() => roomId ? beginServerChallenge('cards') : setMode('cards')}>
             <View style={styles.modeIconWrap}><Text style={styles.modeIcon}>🃏</Text></View><View style={styles.modeCopy}><Text style={styles.modeTitle}>CARTE DEL DESTINO</Text><Text style={styles.modeSub}>Sei carte • scelta segreta • 8 secondi</Text></View><Text style={styles.chevron}>›</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.modeButton} onPress={() => setMode('kiss')}>
+          <TouchableOpacity style={styles.modeButton} onPress={() => roomId ? beginServerChallenge('kiss') : setMode('kiss')}>
             <View style={styles.modeIconWrap}><Text style={styles.modeIcon}>💋</Text></View><View style={styles.modeCopy}><Text style={styles.modeTitle}>IL BACIO</Text><Text style={styles.modeSub}>Solo se entrambi dite sì</Text></View><Text style={styles.chevron}>›</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.modeButton} onPress={() => setMode('balloons')}>
@@ -250,8 +256,8 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
         <View style={styles.modePanel}>
           <Text style={styles.sectionTitle}>CARTE DEL DESTINO</Text>
           <Text style={styles.instruction}>Scegli in segreto una delle sei carte. La tua scelta resta privata: il risultato apparirà solo quando anche l'altro giocatore avrà scelto e il server rivelerà entrambe le carte insieme.</Text>
-          <View style={styles.cardsGrid}>{NAVI_DESTINY_CARDS.map(card => <TouchableOpacity key={card.id} disabled={!!cardResult} onPress={() => chooseCard(card)} style={[styles.card, selectedCard?.id === card.id && styles.cardSelected]}><Text style={styles.cardSymbol}>{card.symbol}</Text><Text style={styles.cardName}>{card.label}</Text></TouchableOpacity>)}</View>
-          {cardResult ? <View style={styles.result}><Text style={styles.resultTitle}>🔒 SCELTA REGISTRATA</Text><Text style={styles.resultText}>La tua carta è nascosta all'altro giocatore.</Text><Text style={styles.resultText}>In questa anteprima non simuliamo la scelta avversaria e non assegniamo punti. La rivelazione simultanea e i +10 punti per una coppia uguale saranno gestiti dal server multiplayer.</Text></View> : null}
+          <View style={styles.cardsGrid}>{NAVI_DESTINY_CARDS.map(card => <TouchableOpacity key={card.id} disabled={!!cardResult || !!serverChoice || serverBusy || (roomId && (!activeRound || activeRound.status !== 'choosing' || activeRound.challenge_type !== 'cards' || ![activeRound.player_one, activeRound.player_two].includes(userId)))} onPress={() => chooseCard(card)} style={[styles.card, selectedCard?.id === card.id && styles.cardSelected]}><Text style={styles.cardSymbol}>{card.symbol}</Text><Text style={styles.cardName}>{card.label}</Text></TouchableOpacity>)}</View>
+          {(cardResult || serverChoice || activeRound?.status === 'completed') ? <View style={styles.result}><Text style={styles.resultTitle}>{activeRound?.status === 'completed' ? 'CARTE RIVELATE' : '🔒 SCELTA REGISTRATA'}</Text><Text style={styles.resultText}>{activeRound?.status === 'completed' ? `Risultato: ${activeRound.result?.points_each || 0} punti a testa.` : 'La tua carta resta privata fino alla risposta dell’altro giocatore.'}</Text></View> : null}
           <TouchableOpacity style={styles.secondaryButton} onPress={backToMenu}><Text style={styles.buttonText}>TORNA ALLE SFIDE</Text></TouchableOpacity>
         </View>
       )}
@@ -260,7 +266,7 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
         <View style={styles.modePanel}>
           <Text style={styles.sectionTitle}>IL BACIO</Text><Text style={styles.bigHeart}>♡</Text>
           <Text style={styles.instruction}>La tua risposta è privata. Il bacio e i punti arrivano soltanto quando entrambi confermate.</Text>
-          {kissChoice === null ? <View style={styles.choiceRow}><TouchableOpacity style={styles.acceptButton} onPress={() => chooseKiss(true)}><Text style={styles.buttonText}>❤️ ACCETTO</Text></TouchableOpacity><TouchableOpacity style={styles.refuseButton} onPress={() => chooseKiss(false)}><Text style={styles.buttonText}>NO, GRAZIE</Text></TouchableOpacity></View> : <View style={styles.result}><Text style={styles.resultTitle}>{kissChoice ? 'RISPOSTA REGISTRATA' : 'NESSUN PROBLEMA ❤️'}</Text><Text style={styles.resultText}>{kissChoice ? 'Hai accettato. Aspettiamo la conferma dell’altra persona.' : 'Hai rifiutato. Nessuna penalità e si continua a giocare.'}</Text></View>}
+          {(roomId ? !serverChoice : kissChoice === null) ? <View style={styles.choiceRow}><TouchableOpacity style={styles.acceptButton} disabled={serverBusy || (roomId && (!activeRound || activeRound.status !== 'choosing' || activeRound.challenge_type !== 'kiss' || ![activeRound.player_one, activeRound.player_two].includes(userId)))} onPress={() => chooseKiss(true)}><Text style={styles.buttonText}>❤️ ACCETTO</Text></TouchableOpacity><TouchableOpacity style={styles.refuseButton} disabled={serverBusy || (roomId && (!activeRound || activeRound.status !== 'choosing' || activeRound.challenge_type !== 'kiss' || ![activeRound.player_one, activeRound.player_two].includes(userId)))} onPress={() => chooseKiss(false)}><Text style={styles.buttonText}>NO, GRAZIE</Text></TouchableOpacity></View> : <View style={styles.result}><Text style={styles.resultTitle}>{serverChoice || kissChoice ? 'RISPOSTA REGISTRATA' : 'IN ATTESA'}</Text><Text style={styles.resultText}>{serverChoice ? (serverChoice === 'yes' ? 'Hai accettato. La risposta resta privata fino alla conferma dell’altra persona.' : 'Hai rifiutato. Nessuna penalità.') : kissChoice ? 'Hai risposto. Nessuna penalità in caso di rifiuto.' : 'Aspettiamo la risposta.'}</Text></View>}
           <TouchableOpacity style={styles.secondaryButton} onPress={backToMenu}><Text style={styles.buttonText}>TORNA ALLE SFIDE</Text></TouchableOpacity>
         </View>
       )}
@@ -289,6 +295,7 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
 }
 
 const styles = StyleSheet.create({
+  errorText: { color: '#FF9A91', fontSize: 11, marginTop: 8, lineHeight: 16 },
   container: { backgroundColor: '#17121B', borderRadius: 24, padding: 14, marginTop: 10, borderWidth: 1, borderColor: '#806344', overflow: 'hidden' },
   ambientGlow: { position: 'absolute', top: -90, left: '12%', width: 250, height: 190, borderRadius: 125, backgroundColor: '#65445E', opacity: 0.22 },
   topLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 13 },
