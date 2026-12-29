@@ -57,9 +57,12 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
       try {
         const round = await getDestinyRound(id);
         if (mounted && round) {
-          setActiveRound(round.status === 'completed' || round.status === 'cancelled' ? round : round);
-          if (round.status === 'completed' || round.status === 'cancelled') setServerChoice(null);
-          else {
+          setActiveRound(round);
+          if (round.status === 'completed' || round.status === 'cancelled') {
+            setServerChoice(null);
+            setMode('menu');
+          } else {
+            if (round.status === 'choosing' && round.challenge_type) setMode(round.challenge_type);
             const mine = await getMyDestinyChoice(round.id);
             if (mounted) setServerChoice(mine?.choice || null);
           }
@@ -70,6 +73,22 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
     });
     return () => { mounted = false; unsubscribe(); };
   }, [roomId, userId]);
+
+  useEffect(() => {
+    if (!activeRound || !userId || ![activeRound.player_one, activeRound.player_two].includes(userId)) return undefined;
+    if (!['selecting', 'choosing'].includes(activeRound.status) || !activeRound.choice_deadline) return undefined;
+    const remaining = new Date(activeRound.choice_deadline).getTime() - Date.now();
+    const timer = setTimeout(async () => {
+      try {
+        await expireDestinyRound(activeRound.id);
+        const round = await getDestinyRound(activeRound.id);
+        if (round) { setActiveRound(round); setMode('menu'); setServerChoice(null); }
+      } catch (_) {
+        // Another selected player may already have expired the same round.
+      }
+    }, Math.max(0, remaining) + 250);
+    return () => clearTimeout(timer);
+  }, [activeRound?.id, activeRound?.status, activeRound?.choice_deadline, userId]);
 
   useEffect(() => {
     if (!balloonRunning) return undefined;
