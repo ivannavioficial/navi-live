@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import NaviDestinyGame from './src/NaviDestinyGame';
 import {
+  getCurrentSession, listenToAuthChanges, signIn, signUp, signOut,
+  listPublicRooms, createPublicRoom, joinPublicRoom, leavePublicRoom,
+  getRoomMembers, subscribeToRoomChanges,
+} from './lib/naviBackend';
+import {
   View, Text, Image, StyleSheet, ScrollView, TouchableOpacity,
   TextInput, StatusBar, Alert, BackHandler
 } from 'react-native';
@@ -43,6 +48,10 @@ export default function App() {
   const [page, setPage] = useState('home');
   const [history, setHistory] = useState([]);
   const [showDestiny, setShowDestiny] = useState(false);
+  const [session, setSession] = useState(null);
+  const [authMode, setAuthMode] = useState('login');
+  const [authDisplayName, setAuthDisplayName] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
 
   function navigate(nextPage) {
     if (nextPage === page) return;
