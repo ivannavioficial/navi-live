@@ -43,7 +43,7 @@ begin
       power(random(), case when recent.user_id is null then 1.0 else 10.0 end) as weighted_rank
     from public.room_members m
     left join lateral (
-      select 1 as selected
+      select m.user_id as user_id
       from (
         select gr.player_one as user_id, gr.started_at
         from public.game_rounds gr
