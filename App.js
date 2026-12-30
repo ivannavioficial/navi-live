@@ -123,10 +123,20 @@ export default function App() {
         setName(displayName);
       }
     };
-    const unsubscribe = listenToAuthChanges(applySession);
-    getCurrentSession().then(applySession).catch(error => {
-      if (mounted) Alert.alert('Connessione NAVI', error.message || 'Impossibile verificare la sessione.');
-    });
+    let unsubscribe = () => {};
+    try {
+      unsubscribe = listenToAuthChanges(applySession);
+      getCurrentSession().then(applySession).catch(error => {
+        if (mounted) Alert.alert('Connessione NAVI', error.message || 'Impossibile verificare la sessione.');
+      });
+    } catch (error) {
+      // Keep the app shell usable when EAS environment variables are missing.
+      // Authentication and online rooms remain unavailable until Supabase is configured.
+      Alert.alert(
+        'Configurazione NAVI',
+        'L’app si è aperta, ma il servizio online non è configurato. Completa la configurazione Supabase per accedere e usare le stanze.'
+      );
+    }
     return () => { mounted = false; unsubscribe(); };
   }, []);
 
