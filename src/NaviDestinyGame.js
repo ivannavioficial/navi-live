@@ -269,22 +269,26 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
 
       {mode === 'menu' && (
         <View style={styles.modePanel}>
-          <Text style={styles.sectionTitle}>SCEGLI LA TUA SFIDA</Text>
-          {roomId ? <TouchableOpacity style={styles.acceptButton} disabled={serverBusy || (activeRound && ['selecting','choosing'].includes(activeRound.status))} onPress={beginServerRound}><Text style={styles.buttonText}>{serverBusy ? 'ATTENDI...' : activeRound && ['selecting','choosing'].includes(activeRound.status) ? 'TURNO ONLINE IN CORSO' : '🎲 ESTRAI I DUE GIOCATORI'}</Text></TouchableOpacity> : null}
-          {activeRound?.status === 'selecting' ? <Text style={styles.instruction}>I due giocatori selezionati devono scegliere Carte del Destino oppure Il Bacio.</Text> : null}
+          {roomId ? <TouchableOpacity style={styles.acceptButton} disabled={serverBusy || (activeRound && ['selecting','choosing'].includes(activeRound.status))} onPress={beginServerRound}><Text style={styles.buttonText}>{serverBusy ? 'ATTENDI...' : activeRound && ['selecting','choosing'].includes(activeRound.status) ? 'TURNO ONLINE IN CORSO' : '🎲 GIRA LA BOTTIGLIA'}</Text></TouchableOpacity> : null}
+          {activeRound?.status === 'selecting' ? (
+            <View style={styles.challengeReveal}>
+              <Text style={styles.sectionTitle}>I DUE GIOCATORI SONO STATI SCELTI</Text>
+              <Text style={styles.instruction}>Ora scegliete insieme una delle tre sfide. Le opzioni compaiono solo dopo l'estrazione.</Text>
+              <TouchableOpacity style={styles.modeButton} disabled={serverBusy} onPress={() => beginServerChallenge('kiss')}>
+                <View style={styles.modeIconWrap}><Text style={styles.modeIcon}>💋</Text></View><View style={styles.modeCopy}><Text style={styles.modeTitle}>IL BACIO</Text><Text style={styles.modeSub}>Bacio solo con doppio consenso</Text></View><Text style={styles.chevron}>›</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.modeButton} disabled={serverBusy} onPress={() => beginServerChallenge('cards')}>
+                <View style={styles.modeIconWrap}><Text style={styles.modeIcon}>🃏</Text></View><View style={styles.modeCopy}><Text style={styles.modeTitle}>CARTE DEL DESTINO</Text><Text style={styles.modeSub}>Sei carte • scelta segreta</Text></View><Text style={styles.chevron}>›</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.modeButton} disabled={serverBusy} onPress={() => { setServerNotice('La sfida Palloncini è in anteprima locale: il confronto online tra i due giocatori deve ancora essere collegato.'); setMode('balloons'); }}>
+                <View style={styles.modeIconWrap}><Text style={styles.modeIcon}>🎈</Text></View><View style={styles.modeCopy}><Text style={styles.modeTitle}>SFIDA PALLONCINI</Text><Text style={styles.modeSub}>Scoppia più palloncini in 3 secondi</Text></View><Text style={styles.chevron}>›</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
           {activeRound?.status === 'choosing' ? <Text style={styles.instruction}>Sfida attiva: {activeRound.challenge_type === 'kiss' ? 'IL BACIO' : 'CARTE DEL DESTINO'}. I due giocatori rispondono in segreto.</Text> : null}
           {activeRound?.status === 'completed' ? <View style={styles.result}><Text style={styles.resultTitle}>TURNO COMPLETATO</Text><Text style={styles.resultText}>{activeRound.result?.points_each || 0} punti a testa</Text><Text style={styles.resultText}>{activeRound.result?.challenge === 'kiss' ? (activeRound.result?.points_each ? 'Entrambi hanno accettato il bacio.' : 'Nessuna penalità: il bacio non è stato confermato da entrambi.') : 'Le carte sono state rivelate.'}</Text></View> : null}
           {serverNotice ? <Text style={styles.instruction}>{serverNotice}</Text> : null}
           {serverError ? <Text style={styles.errorText}>{serverError}</Text> : null}
-          <TouchableOpacity style={styles.modeButton} onPress={() => roomId ? beginServerChallenge('cards') : setMode('cards')}>
-            <View style={styles.modeIconWrap}><Text style={styles.modeIcon}>🃏</Text></View><View style={styles.modeCopy}><Text style={styles.modeTitle}>CARTE DEL DESTINO</Text><Text style={styles.modeSub}>Sei carte • scelta segreta • 8 secondi</Text></View><Text style={styles.chevron}>›</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.modeButton} onPress={() => roomId ? beginServerChallenge('kiss') : setMode('kiss')}>
-            <View style={styles.modeIconWrap}><Text style={styles.modeIcon}>💋</Text></View><View style={styles.modeCopy}><Text style={styles.modeTitle}>IL BACIO</Text><Text style={styles.modeSub}>Solo se entrambi dite sì</Text></View><Text style={styles.chevron}>›</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.modeButton} onPress={() => setMode('balloons')}>
-            <View style={styles.modeIconWrap}><Text style={styles.modeIcon}>🎈</Text></View><View style={styles.modeCopy}><Text style={styles.modeTitle}>SFIDA PALLONCINI</Text><Text style={styles.modeSub}>Scoppia più palloncini in 3 secondi</Text></View><Text style={styles.chevron}>›</Text>
-          </TouchableOpacity>
           <View style={styles.bottomActions}>
             <TouchableOpacity style={styles.smallAction} onPress={sendDemoGift}><Text style={styles.smallActionText}>🎁 Regalo demo</Text></TouchableOpacity>
             <TouchableOpacity style={styles.smallAction} onPress={() => setMode('music')}><Text style={styles.smallActionText}>♫ Dedica musicale</Text></TouchableOpacity>
@@ -407,6 +411,7 @@ const styles = StyleSheet.create({
   progressFoot: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', marginTop: 6 },
   progressText: { color: MUTED, fontSize: 8 },
   rewardText: { color: '#F1D59B', fontSize: 8, fontWeight: '800' },
+  challengeReveal: { backgroundColor: '#1C1524', borderRadius: 14, padding: 10, marginTop: 10, borderWidth: 1, borderColor: '#C49A59' },
   modePanel: { backgroundColor: '#12101B', borderRadius: 17, padding: 13, marginTop: 10, borderWidth: 1.2, borderColor: '#9C794D' },
   sectionTitle: { color: '#E9CC96', fontSize: 11, fontWeight: '900', textAlign: 'center', letterSpacing: 1.7, marginBottom: 10 },
   modeButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#21182B', borderWidth: 1.2, borderColor: '#9A7549', borderRadius: 13, padding: 12, marginVertical: 5, minHeight: 62 },
