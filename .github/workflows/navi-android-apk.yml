@@ -1,0 +1,33 @@
+name: NAVI Live Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - navi-destiny-foundation
+    paths:
+      - '.github/workflows/navi-android-apk.yml'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Configure Supabase preview variables
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_URL --value https://ovjvvcwzsjogumsocinz.supabase.co --environment preview --visibility plaintext --non-interactive
+          npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value sb_publishable_HcrzqefV_qgA87v2vuQeTw_nJKLfWMk --environment preview --visibility plaintext --non-interactive
+      - name: Build preview APK with EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@latest build --profile preview --platform android --non-interactive --wait

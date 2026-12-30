@@ -1,4 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import NaviDestinyGame from './src/NaviDestinyGame';
+import {
+  getCurrentSession, listenToAuthChanges, signIn, signUp, signOut,
+  listPublicRooms, createPublicRoom, joinPublicRoom, leavePublicRoom,
+  getRoomMembers, subscribeToRoomChanges,
+} from './lib/naviBackend';
 import {
   View, Text, Image, StyleSheet, ScrollView, TouchableOpacity,
   TextInput, StatusBar, Alert, BackHandler
@@ -41,14 +47,29 @@ const people = [
 export default function App() {
   const [page, setPage] = useState('home');
   const [history, setHistory] = useState([]);
+  const [showDestiny, setShowDestiny] = useState(false);
+  const [session, setSession] = useState(null);
+  const [authMode, setAuthMode] = useState('login');
+  const [authDisplayName, setAuthDisplayName] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
 
   function navigate(nextPage) {
     if (nextPage === page) return;
+    if (nextPage === 'rooms' && !session) {
+      setAuthMode('login');
+      setHistory(prev => [...prev, page]);
+      setPage('login');
+      return;
+    }
     setHistory(prev => [...prev, page]);
     setPage(nextPage);
   }
 
   function goBack() {
+    if (page === 'room' && showDestiny) {
+      setShowDestiny(false);
+      return true;
+    }
     if (history.length > 0) {
       const previous = history[history.length - 1];
       setHistory(history.slice(0, -1));
@@ -69,7 +90,7 @@ export default function App() {
       () => goBack()
     );
     return () => subscription.remove();
-  }, [page, history]);
+  }, [page, history, showDestiny]);
   const [xp, setXp] = useState(0);
   const [coins, setCoins] = useState(1000);
   const [filter, setFilter] = useState('Tutti');
@@ -78,11 +99,7 @@ export default function App() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([]);
-  const [rooms, setRooms] = useState([
-    { id: 'featured-golden', name: 'THE GOLDEN ROOM', topic: 'Gioco della Bottiglia • Musica • Chat', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] },
-    { id: 'featured-girls', name: 'Girls Night', topic: 'Una serata tra amiche', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] },
-    { id: 'featured-relax', name: 'Relax Time', topic: 'Musica e relax', capacity: 8, access: 'Pubblica', password: '', owner: 'NAVI Live', participants: [] }
-  ]);
+  const [rooms, setRooms] = useState([]);
   const [roomSearch, setRoomSearch] = useState('');
   const [roomFilter, setRoomFilter] = useState('Tutte');
   const [roomName, setRoomName] = useState('');
@@ -93,6 +110,62 @@ export default function App() {
   const [joinPassword, setJoinPassword] = useState('');
   const [joinTarget, setJoinTarget] = useState(null);
   const [activeRoomId, setActiveRoomId] = useState(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const applySession = currentSession => {
+      if (!mounted) return;
+      setSession(currentSession);
+      if (currentSession?.user) {
+        const displayName = currentSession.user.user_metadata?.display_name
+          || currentSession.user.email?.split('@')[0]
+          || 'NAVI Player';
+        setName(displayName);
+      }
+    };
+    let unsubscribe = () => {};
+    try {
+      unsubscribe = listenToAuthChanges(applySession);
+      getCurrentSession().then(applySession).catch(error => {
+        if (mounted) Alert.alert('Connessione NAVI', error.message || 'Impossibile verificare la sessione.');
+      });
+    } catch (error) {
+      // Keep the app shell usable when EAS environment variables are missing.
+      // Authentication and online rooms remain unavailable until Supabase is configured.
+      Alert.alert(
+        'Configurazione NAVI',
+        'L’app si è aperta, ma il servizio online non è configurato. Completa la configurazione Supabase per accedere e usare le stanze.'
+      );
+    }
+    return () => { mounted = false; unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    if (!session) {
+      setRooms([]);
+      return undefined;
+    }
+    let active = true;
+    const refreshRooms = async () => {
+      try {
+        const latestRooms = await listPublicRooms();
+        if (!active) return;
+        let roomMembers = null;
+        if (activeRoomId) {
+          try { roomMembers = await getRoomMembers(activeRoomId); } catch (_) { roomMembers = null; }
+        }
+        if (!active) return;
+        setRooms(latestRooms.map(room => room.id === activeRoomId && roomMembers
+          ? { ...room, participants: roomMembers.map(member => member.name), occupied: roomMembers.length }
+          : room));
+      } catch (error) {
+        if (active) Alert.alert('Stanze NAVI', error.message || 'Impossibile caricare le stanze online.');
+      }
+    };
+    refreshRooms();
+    const unsubscribe = subscribeToRoomChanges(refreshRooms);
+    return () => { active = false; unsubscribe(); };
+  }, [session?.user?.id, activeRoomId]);
 
   const level = Math.floor(xp / 100) + 1;
   const progress = xp % 100;
@@ -131,92 +204,95 @@ export default function App() {
   const visibleRooms = rooms.filter(r =>
     r.name.toLowerCase().includes(roomSearch.trim().toLowerCase()) &&
     (roomFilter === 'Tutte' ||
-     (roomFilter === 'Posti liberi' && r.participants.length < r.capacity) ||
+     (roomFilter === 'Posti liberi' && r.occupied < r.capacity) ||
      r.access === roomFilter)
   );
 
-  function createRoom() {
+  async function createRoom() {
     const cleanName = roomName.trim();
     if (!cleanName) {
       Alert.alert('Nome mancante', 'Dai un nome alla tua stanza.');
       return;
     }
-    if (roomAccess === 'Privata' && roomPassword.trim().length < 4) {
-      Alert.alert('Password troppo corta', 'Inserisci almeno 4 caratteri.');
+    if (!session) {
+      setAuthMode('login');
+      setPage('login');
       return;
     }
-    const room = {
-      id: String(Date.now()),
-      name: cleanName,
-      topic: roomTopic.trim() || 'Una nuova serata insieme',
-      capacity: roomCapacity,
-      access: roomAccess,
-      password: roomAccess === 'Privata' ? roomPassword : '',
-      owner: name,
-      participants: [name]
-    };
-    setRooms(prev => [room, ...prev]);
-    setActiveRoomId(room.id);
-    setRoomName('');
-    setRoomTopic('');
-    setRoomCapacity(8);
-    setRoomAccess('Pubblica');
-    setRoomPassword('');
-    setHistory([]);
-    setPage('room');
-  }
-
-  function joinRoom(room) {
-    if (room.participants.includes(name)) {
-      setActiveRoomId(room.id);
+    if (roomAccess === 'Privata') {
+      Alert.alert('Stanze private', 'L’accesso privato con invito sicuro sarà attivato in una fase successiva. Per ora crea una stanza pubblica.');
+      return;
+    }
+    try {
+      const roomId = await createPublicRoom(cleanName, roomTopic, roomCapacity);
+      const latestRooms = await listPublicRooms();
+      const members = await getRoomMembers(roomId);
+      setRooms(latestRooms.map(room => room.id === roomId
+        ? { ...room, participants: members.map(member => member.name), occupied: members.length }
+        : room));
+      setActiveRoomId(roomId);
+      setShowDestiny(false);
+      setRoomName('');
+      setRoomTopic('');
+      setRoomCapacity(8);
+      setRoomAccess('Pubblica');
+      setRoomPassword('');
       setHistory([]);
       setPage('room');
-      return;
+    } catch (error) {
+      Alert.alert('Creazione stanza', error.message || 'Non è stato possibile creare la stanza.');
     }
-    if (room.participants.length >= room.capacity) {
-      Alert.alert('Stanza piena', 'Non ci sono più posti disponibili.');
+  }
+
+  async function joinRoom(room) {
+    if (!session) {
+      setAuthMode('login');
+      setPage('login');
       return;
     }
     if (room.access === 'Privata') {
-      setJoinTarget(room);
-      setJoinPassword('');
+      Alert.alert('Stanza privata', 'Questa stanza richiede un invito privato, funzione che stiamo preparando.');
       return;
     }
-    setRooms(prev => prev.map(r => r.id === room.id
-      ? { ...r, participants: [...r.participants, name] } : r));
-    setActiveRoomId(room.id);
-    setHistory([]);
-    setPage('room');
+    try {
+      await joinPublicRoom(room.id);
+      const [latestRooms, members] = await Promise.all([
+        listPublicRooms(),
+        getRoomMembers(room.id),
+      ]);
+      setRooms(latestRooms.map(item => item.id === room.id
+        ? { ...item, participants: members.map(member => member.name), occupied: members.length }
+        : item));
+      setShowDestiny(false);
+      setActiveRoomId(room.id);
+      setHistory([]);
+      setPage('room');
+    } catch (error) {
+      Alert.alert('Ingresso nella stanza', error.message || 'Non è stato possibile entrare nella stanza.');
+    }
   }
 
   function confirmPrivateJoin() {
-    if (!joinTarget) return;
-    if (joinPassword !== joinTarget.password) {
-      Alert.alert('Password errata', 'Controlla la password e riprova.');
-      return;
-    }
-    const target = joinTarget;
-    setRooms(prev => prev.map(r => r.id === target.id
-      ? { ...r, participants: [...r.participants, name] } : r));
-    setActiveRoomId(target.id);
     setJoinTarget(null);
-    setJoinPassword('');
-    setHistory([]);
-    setPage('room');
+    Alert.alert('Stanze private', 'Gli inviti privati sicuri saranno attivati in una fase successiva.');
   }
 
-  function leaveRoom() {
+  async function leaveRoom() {
+    setShowDestiny(false);
     if (!activeRoomId) {
       setPage('rooms');
       return;
     }
-    setRooms(prev => prev
-      .map(r => r.id === activeRoomId
-        ? { ...r, participants: r.participants.filter(p => p !== name) } : r)
-      .filter(r => r.participants.length > 0 || r.id.startsWith('featured-')));
-    setActiveRoomId(null);
-    setHistory([]);
-    setPage('rooms');
+    try {
+      await leavePublicRoom(activeRoomId);
+      const latestRooms = await listPublicRooms();
+      setRooms(latestRooms);
+      setActiveRoomId(null);
+      setHistory([]);
+      setPage('rooms');
+    } catch (error) {
+      Alert.alert('Uscita dalla stanza', error.message || 'Non è stato possibile uscire dalla stanza.');
+    }
   }
 
   function sendMessage() {
@@ -347,17 +423,17 @@ export default function App() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.luxRoomRow}>
             {[
               {id:'featured-golden',name:'THE GOLDEN ROOM',sub:'Gioco della Bottiglia • Musica • Chat',image:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=900&auto=format&fit=crop&q=90',mark:'♛'},
-              {id:'featured-girls',name:'Girls Night',sub:'Una serata tra amiche',image:'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&auto=format&fit=crop&q=90',mark:'♥'},
-              {id:'featured-relax',name:'Relax Time',sub:'Musica e relax',image:'https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=900&auto=format&fit=crop&q=90',mark:'♫'}
+              {id:'featured-girls',name:'NAVI DESTINY • CARTE',sub:'Carte del Destino • Sfida a due',image:'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=900&auto=format&fit=crop&q=90',mark:'♥'},
+              {id:'featured-relax',name:'NAVI DESTINY • BACIO',sub:'Sfida del bacio • Doppio consenso',image:'https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=900&auto=format&fit=crop&q=90',mark:'♫'}
             ].map(item => {
               const room = rooms.find(r => r.id === item.id);
-              const count = room ? room.participants.length : 0;
+              const count = room ? room.occupied : 0;
               const capacity = room ? room.capacity : 8;
               return (
                 <TouchableOpacity key={item.id} style={styles.luxRoomCard} onPress={() => room ? joinRoom(room) : navigate('rooms')}>
                   <Image source={{uri:item.image}} style={styles.luxRoomImage} resizeMode="cover" />
                   <View style={styles.luxRoomShade}/>
-                  <View style={styles.luxRoomOnline}><View style={styles.luxOnlineDot}/><Text style={styles.luxLiveBadgeText}>{count > 0 ? count + ' online' : 'LIVE'}</Text></View>
+                  <View style={styles.luxRoomOnline}><View style={styles.luxOnlineDot}/><Text style={styles.luxLiveBadgeText}>{room ? count + ' online' : 'SCOPRI'}</Text></View>
                   <View style={styles.luxRoomCapacity}><Text style={styles.luxRoomCapacityText}>{count}/{capacity}</Text></View>
                   <View style={styles.luxRoomCaption}>
                     <Text style={styles.luxRoomName}>{item.mark} {item.name}</Text>
@@ -405,7 +481,7 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.content}>
           <Header title="Esplora le stanze" />
           <Text style={styles.logo}>NAVI <Text style={styles.gold}>ROOMS</Text></Text>
-          <Text style={styles.description}>Cerca una stanza e controlla i posti disponibili.</Text>
+          <Text style={styles.description}>Entra in una partita del Gioco della Bottiglia oppure crea la tua stanza NAVI DESTINY.</Text>
           <TextInput style={styles.input} placeholder="Cerca per nome..." placeholderTextColor="#A99582" value={roomSearch} onChangeText={setRoomSearch} />
           <View style={styles.filterRow}>
             {['Tutte', 'Posti liberi', 'Pubblica', 'Privata'].map(v => (
@@ -427,13 +503,13 @@ export default function App() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.roomTitle}>{r.name}</Text>
                 <Text style={styles.smallText}>{r.topic}</Text>
-                <Text style={styles.online}>● {r.participants.length}/{r.capacity} persone • {r.capacity-r.participants.length} posti liberi</Text>
+                <Text style={styles.online}>● {r.occupied}/{r.capacity} persone • {r.capacity-r.occupied} posti liberi</Text>
                 <Text style={styles.smallText}>{r.access === 'Privata' ? '🔒 Privata' : '🌐 Pubblica'} • Creatore: {r.owner}</Text>
               </View>
               <Text style={styles.arrow}>›</Text>
             </TouchableOpacity>
           ))}
-          <Text style={styles.smallText}>Demo locale: per condividere le stanze tra telefoni servirà il server online.</Text>
+          <Text style={styles.smallText}>Le stanze pubbliche sono caricate dal database NAVI Live. Partite, punteggi, chat e regali restano ancora in fase demo.</Text>
         </ScrollView>
       )}
 
@@ -441,11 +517,11 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.content}>
           <Header title="Crea una stanza" />
           <Text style={styles.logo}>NUOVA <Text style={styles.gold}>STANZA</Text></Text>
-          <Text style={styles.description}>Personalizza la tua stanza live.</Text>
+          <Text style={styles.description}>Crea una stanza dedicata al Gioco della Bottiglia NAVI DESTINY.</Text>
           <Text style={styles.fieldLabel}>NOME DELLA STANZA</Text>
           <TextInput style={styles.input} placeholder="Es. Golden Lounge" placeholderTextColor="#A99582" value={roomName} onChangeText={setRoomName} maxLength={32} />
           <Text style={styles.fieldLabel}>DESCRIZIONE</Text>
-          <TextInput style={styles.input} placeholder="Di cosa parlerete?" placeholderTextColor="#A99582" value={roomTopic} onChangeText={setRoomTopic} maxLength={80} />
+          <TextInput style={styles.input} placeholder="Es. Carte del Destino, sfide e baci consensuali" placeholderTextColor="#A99582" value={roomTopic} onChangeText={setRoomTopic} maxLength={80} />
           <Text style={styles.fieldLabel}>CAPIENZA MASSIMA</Text>
           <View style={styles.filterRow}>
             {[4, 8, 12, 20].map(n => (
@@ -474,6 +550,9 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.content}>
           <Header title="Stanza live" />
           {activeRoom ? (
+            showDestiny ? (
+              <NaviDestinyGame playerName={name} roomId={activeRoomId} userId={session?.user?.id} onExit={() => setShowDestiny(false)} />
+            ) : (
             <>
               <Text style={styles.logo}>{activeRoom.name}</Text>
               <View style={styles.hero}>
@@ -481,6 +560,7 @@ export default function App() {
                 <Text style={styles.heroTitle}>{activeRoom.topic}</Text>
                 <Text style={styles.heroText}>{activeRoom.participants.length} di {activeRoom.capacity} partecipanti</Text>
               </View>
+              <Button title="🎯 APRI NAVI DESTINY" onPress={() => setShowDestiny(true)} />
               <Text style={styles.section}>PARTECIPANTI</Text>
               <View style={styles.peopleGrid}>
                 {activeRoom.participants.map((person, i) => (
@@ -495,6 +575,7 @@ export default function App() {
               <Button title="🎁 REGALI" onPress={() => navigate('gifts')} />
               <Button title="ESCI DALLA STANZA" onPress={leaveRoom} secondary />
             </>
+            )
           ) : (
             <Button title="TORNA ALLE STANZE" onPress={() => navigate('rooms')} />
           )}
@@ -572,7 +653,17 @@ export default function App() {
           <Text style={styles.avatarLarge}>👤</Text>
           <Text style={styles.title}>{name}</Text>
           <LevelPanel />
-          <Button title="MODIFICA NOME" onPress={() => Alert.alert('Profilo', 'La modifica del profilo online arriverà successivamente.')} />
+          {session ? (
+            <>
+              <Text style={styles.smallText}>Account: {session.user.email}</Text>
+              <Button title="ESCI DALL’ACCOUNT" onPress={async () => {
+                try { await signOut(); setActiveRoomId(null); setPage('home'); }
+                catch (error) { Alert.alert('Disconnessione', error.message || 'Impossibile uscire.'); }
+              }} secondary />
+            </>
+          ) : (
+            <Button title="ACCEDI / CREA ACCOUNT" onPress={() => { setAuthMode('login'); setPage('login'); }} />
+          )}
         </ScrollView>
       )}
 
@@ -598,16 +689,55 @@ export default function App() {
             value={password}
             onChangeText={setPassword}
           />
-          <Button title="ENTRA (DEMO)" onPress={() => {
+          {authMode === 'signup' && (
+            <TextInput
+              style={styles.input}
+              placeholder="Nome da mostrare"
+              placeholderTextColor="#A99582"
+              value={authDisplayName}
+              onChangeText={setAuthDisplayName}
+              maxLength={32}
+            />
+          )}
+          <Button title={authBusy ? 'ATTENDI...' : authMode === 'login' ? 'ACCEDI' : 'CREA ACCOUNT'} onPress={async () => {
+            if (authBusy) return;
             if (!email.trim() || !password.trim()) {
               Alert.alert('Attenzione', 'Inserisci email e password.');
               return;
             }
-            setName(email.split('@')[0] || 'NAVI User');
-            setHistory([]); setPage('home');
-            Alert.alert('Benvenuto!', 'Accesso dimostrativo. Non è ancora un account online.');
+            if (password.length < 6) {
+              Alert.alert('Password', 'Usa almeno 6 caratteri.');
+              return;
+            }
+            setAuthBusy(true);
+            try {
+              if (authMode === 'signup') {
+                const result = await signUp(email, password, authDisplayName || email.split('@')[0]);
+                if (!result.session) {
+                  Alert.alert('Controlla la tua email', 'Apri il messaggio di conferma ricevuto da Supabase. Dopo la conferma potrai accedere.');
+                } else {
+                  setHistory([]);
+                  setPage('home');
+                  Alert.alert('Benvenuto in NAVI Live', 'Account creato e accesso effettuato.');
+                }
+              } else {
+                await signIn(email, password);
+                setHistory([]);
+                setPage('home');
+                Alert.alert('Accesso riuscito', 'Sei entrato in NAVI Live.');
+              }
+            } catch (error) {
+              Alert.alert('Accesso NAVI', error.message || 'Operazione non riuscita.');
+            } finally {
+              setAuthBusy(false);
+            }
           }} />
-          <Text style={styles.smallText}>Registrazione reale e verifica 18+ da collegare al server.</Text>
+          <Button
+            title={authMode === 'login' ? 'NON HAI UN ACCOUNT? REGISTRATI' : 'HAI GIÀ UN ACCOUNT? ACCEDI'}
+            secondary
+            onPress={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}
+          />
+          <Text style={styles.smallText}>Account online Supabase. La verifica dell’età 18+ e le funzioni di gioco online saranno completate prima del lancio pubblico.</Text>
         </ScrollView>
       )}
 
