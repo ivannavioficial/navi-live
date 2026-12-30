@@ -242,6 +242,25 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
         <Text style={styles.demoNote}>{roomId ? (activeRound?.status === 'choosing' ? 'Turno online attivo · risposte segrete' : activeRound?.status === 'selecting' ? 'Due giocatori selezionati · scegliete la sfida' : activeRound?.status === 'completed' ? 'Turno completato · risultato rivelato' : 'Stanza online · in attesa di un nuovo turno') : 'Anteprima locale: entra in una stanza online per giocare con altri partecipanti.'}</Text>
       </View>
 
+      <View style={styles.howToPanel}>
+        <View style={styles.howToHeader}>
+          <Text style={styles.howToKicker}>GUIDA RAPIDA</Text>
+          <Text style={styles.howToTitle}>COME SI GIOCA</Text>
+        </View>
+        <View style={styles.howToStep}>
+          <Text style={styles.howToNumber}>1</Text>
+          <View style={styles.howToCopy}><Text style={styles.howToStepTitle}>ESTRAI I GIOCATORI</Text><Text style={styles.howToText}>Premi “Estrai i due giocatori”. La bottiglia indica chi partecipa al turno.</Text></View>
+        </View>
+        <View style={styles.howToStep}>
+          <Text style={styles.howToNumber}>2</Text>
+          <View style={styles.howToCopy}><Text style={styles.howToStepTitle}>SCEGLI LA SFIDA</Text><Text style={styles.howToText}>I due giocatori scelgono la sfida e rispondono in privato. Gli altri possono seguire.</Text></View>
+        </View>
+        <View style={styles.howToStep}>
+          <Text style={styles.howToNumber}>3</Text>
+          <View style={styles.howToCopy}><Text style={styles.howToStepTitle}>SCOPRI IL RISULTATO</Text><Text style={styles.howToText}>Le risposte vengono rivelate insieme. I punti arrivano solo secondo le regole della sfida.</Text></View>
+        </View>
+      </View>
+
       <View style={styles.pointsPanel}>
         <View style={styles.pointsTop}><View><Text style={styles.pointsLabel}>I TUOI PUNTI</Text><Text style={styles.pointsValue}>{points.toLocaleString('it-IT')}</Text></View><View style={styles.levelBadge}><Text style={styles.levelLabel}>LIVELLO {level}</Text></View></View>
         <View style={styles.progressTrack}><View style={[styles.progressFill, { width: progress + '%' }]} /></View>
@@ -319,32 +338,41 @@ export default function NaviDestinyGame({ playerName = 'NAVI Player', roomId, us
 }
 
 const styles = StyleSheet.create({
+  howToPanel: { backgroundColor: '#17111F', borderRadius: 16, padding: 13, marginTop: 10, borderWidth: 1.2, borderColor: '#B58A4A' },
+  howToHeader: { alignItems: 'center', marginBottom: 9 },
+  howToKicker: { color: '#C6A16B', fontSize: 8, fontWeight: '900', letterSpacing: 2 },
+  howToTitle: { color: '#FFF1D8', fontSize: 16, fontWeight: '900', letterSpacing: 1.5, marginTop: 3 },
+  howToStep: { flexDirection: 'row', alignItems: 'center', marginTop: 8, backgroundColor: '#24192D', borderRadius: 11, padding: 9, borderWidth: 1, borderColor: '#594263' },
+  howToNumber: { color: '#160F1B', backgroundColor: '#E1BD75', width: 27, height: 27, borderRadius: 14, textAlign: 'center', textAlignVertical: 'center', fontSize: 13, fontWeight: '900', overflow: 'hidden' },
+  howToCopy: { flex: 1, marginLeft: 10 },
+  howToStepTitle: { color: '#F3D69B', fontSize: 9, fontWeight: '900', letterSpacing: 1 },
+  howToText: { color: '#E8DDEA', fontSize: 9, lineHeight: 14, marginTop: 3 },
   errorText: { color: '#FF9A91', fontSize: 11, marginTop: 8, lineHeight: 16 },
-  container: { backgroundColor: '#17121B', borderRadius: 24, padding: 14, marginTop: 10, borderWidth: 1, borderColor: '#806344', overflow: 'hidden' },
-  ambientGlow: { position: 'absolute', top: -90, left: '12%', width: 250, height: 190, borderRadius: 125, backgroundColor: '#65445E', opacity: 0.22 },
+  container: { backgroundColor: '#080A12', borderRadius: 24, padding: 12, marginTop: 10, borderWidth: 1.5, borderColor: '#B58A4A', overflow: 'hidden' },
+  ambientGlow: { position: 'absolute', top: -90, left: '12%', width: 250, height: 190, borderRadius: 125, backgroundColor: '#7D39B4', opacity: 0.20 },
   topLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 13 },
   brand: { color: '#F5D99D', fontSize: 21, fontWeight: '900', letterSpacing: 1.8 },
   brandLive: { color: '#D8B1D7', fontSize: 16 },
   subtitle: { color: '#D9C9C4', fontSize: 8, letterSpacing: 1.7, marginTop: 3 },
   exit: { borderWidth: 1, borderColor: GOLD, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#30232F' },
   exitText: { color: GOLD, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
-  lounge: { backgroundColor: '#463541', borderRadius: 19, padding: 13, borderWidth: 1, borderColor: '#A98962' },
+  lounge: { backgroundColor: '#171321', borderRadius: 19, padding: 13, borderWidth: 1.2, borderColor: '#B58A4A' },
   loungeTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  loungeEyebrow: { color: '#E8D0A0', fontSize: 8, letterSpacing: 2 },
-  loungeTitle: { color: CREAM, fontSize: 19, fontWeight: '900', letterSpacing: 2, marginTop: 3 },
-  loungeSub: { color: '#E1D2D1', fontSize: 9, marginTop: 4, marginBottom: 12 },
+  loungeEyebrow: { color: '#D5B77C', fontSize: 8, letterSpacing: 2 },
+  loungeTitle: { color: '#FFF7E9', fontSize: 21, fontWeight: '900', letterSpacing: 2, marginTop: 3 },
+  loungeSub: { color: '#C9BBD2', fontSize: 10, marginTop: 4, marginBottom: 12 },
   livePill: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#30232E', borderWidth: 1, borderColor: '#9A7863', borderRadius: 14, paddingHorizontal: 9, paddingVertical: 6 },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D98978', marginRight: 5 },
   liveText: { color: '#F4D6C7', fontSize: 8, fontWeight: '900', letterSpacing: 1 },
-  scene: { minHeight: 190, borderRadius: 15, backgroundColor: '#75636A', borderWidth: 1, borderColor: '#D0B58D', paddingTop: 31, paddingHorizontal: 7, overflow: 'hidden' },
-  wallPanelLeft: { position: 'absolute', top: 0, bottom: 26, left: 0, width: '23%', borderRightWidth: 1, borderColor: '#B89A83', backgroundColor: '#67545F', opacity: 0.65 },
-  wallPanelRight: { position: 'absolute', top: 0, bottom: 26, right: 0, width: '23%', borderLeftWidth: 1, borderColor: '#B89A83', backgroundColor: '#67545F', opacity: 0.65 },
+  scene: { minHeight: 205, borderRadius: 15, backgroundColor: '#17101F', borderWidth: 1.3, borderColor: '#C49A59', paddingTop: 31, paddingHorizontal: 7, overflow: 'hidden' },
+  wallPanelLeft: { position: 'absolute', top: 0, bottom: 26, left: 0, width: '23%', borderRightWidth: 1, borderColor: '#76548D', backgroundColor: '#24132F', opacity: 0.95 },
+  wallPanelRight: { position: 'absolute', top: 0, bottom: 26, right: 0, width: '23%', borderLeftWidth: 1, borderColor: '#76548D', backgroundColor: '#24132F', opacity: 0.95 },
   sceneLights: { position: 'absolute', top: 8, left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-start' },
   sconce: { width: 12, height: 29, borderRadius: 6, backgroundColor: '#E9D1A5', borderWidth: 1, borderColor: '#F6E4BE', alignItems: 'center', justifyContent: 'center', opacity: 0.9 },
   sconceGlow: { width: 30, height: 45, borderRadius: 18, backgroundColor: '#F1D9A6', opacity: 0.18 },
   lightOne: { width: 95, height: 65, borderRadius: 48, backgroundColor: '#F0D8B0', opacity: 0.19 },
   lightTwo: { width: 130, height: 65, borderRadius: 65, backgroundColor: '#D8B5D2', opacity: 0.2 },
-  sofaBack: { position: 'absolute', left: 20, right: 20, bottom: 24, height: 56, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: '#57404F', borderWidth: 1, borderColor: '#A88A78', opacity: 0.95 },
+  sofaBack: { position: 'absolute', left: 20, right: 20, bottom: 24, height: 56, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: '#29182F', borderWidth: 1, borderColor: '#946B8F', opacity: 0.98 },
   sofaSeam: { position: 'absolute', left: '50%', top: 8, bottom: 5, width: 1, backgroundColor: '#987B82', opacity: 0.8 },
   playerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', zIndex: 2 },
   player: { alignItems: 'center', width: '29%', minHeight: 111 },
@@ -358,17 +386,17 @@ const styles = StyleSheet.create({
   playerMeta: { color: '#F0D39C', fontSize: 7, letterSpacing: 1, marginTop: 3 },
   avatarGifts: { color: '#FFE2A4', fontSize: 13, marginTop: 3 },
   tableCenter: { width: '38%', alignItems: 'center', justifyContent: 'center', minHeight: 100 },
-  tableHalo: { position: 'absolute', width: 92, height: 92, borderRadius: 46, borderWidth: 1, borderColor: '#D9BB89', opacity: 0.6, backgroundColor: '#6D5860' },
-  bottleRing: { width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: '#E2C18A', alignItems: 'center', justifyContent: 'center', backgroundColor: '#342A35' },
+  tableHalo: { position: 'absolute', width: 98, height: 98, borderRadius: 49, borderWidth: 1.5, borderColor: '#E4BD70', opacity: 0.8, backgroundColor: '#211629' },
+  bottleRing: { width: 72, height: 72, borderRadius: 36, borderWidth: 2, borderColor: '#E7C47A', alignItems: 'center', justifyContent: 'center', backgroundColor: '#100D18', shadowColor: '#E4B75F', shadowOpacity: 0.35, shadowRadius: 12, elevation: 5 },
   bottleIcon: { fontSize: 34 },
   tableLabel: { color: '#F0D8AD', fontSize: 7, letterSpacing: 1.6, fontWeight: '900', marginTop: 5 },
-  tableBase: { height: 25, marginHorizontal: 0, marginTop: -1, borderTopLeftRadius: 95, borderTopRightRadius: 95, backgroundColor: '#D0C8C0', borderTopWidth: 3, borderColor: '#E2C18A', overflow: 'hidden' },
-  tableVeinOne: { position: 'absolute', top: 8, left: 30, width: 92, height: 1, backgroundColor: '#9E9691', opacity: 0.55, transform: [{ rotate: '-8deg' }] },
-  tableVeinTwo: { position: 'absolute', top: 14, right: 48, width: 74, height: 1, backgroundColor: '#A99C96', opacity: 0.45, transform: [{ rotate: '7deg' }] },
-  tableShine: { height: 2, backgroundColor: '#FFF8EA', marginHorizontal: 28, opacity: 0.9 },
+  tableBase: { height: 27, marginHorizontal: 0, marginTop: -1, borderTopLeftRadius: 95, borderTopRightRadius: 95, backgroundColor: '#292833', borderTopWidth: 3, borderColor: '#DDB66F', overflow: 'hidden' },
+  tableVeinOne: { position: 'absolute', top: 8, left: 30, width: 92, height: 1, backgroundColor: '#B9A8C6', opacity: 0.75, transform: [{ rotate: '-8deg' }] },
+  tableVeinTwo: { position: 'absolute', top: 14, right: 48, width: 74, height: 1, backgroundColor: '#C9B9D2', opacity: 0.65, transform: [{ rotate: '7deg' }] },
+  tableShine: { height: 2, backgroundColor: '#F7E5C2', marginHorizontal: 28, opacity: 0.9 },
   tableFrontEdge: { height: 5, marginHorizontal: 13, marginTop: -1, borderBottomLeftRadius: 12, borderBottomRightRadius: 12, backgroundColor: '#A98762', borderBottomWidth: 1, borderColor: '#E7CFA7' },
   demoNote: { color: '#E5D4D5', fontSize: 8, textAlign: 'center', marginTop: 8, lineHeight: 12 },
-  pointsPanel: { backgroundColor: '#29212B', borderRadius: 15, padding: 12, marginTop: 10, borderWidth: 1, borderColor: '#655064' },
+  pointsPanel: { backgroundColor: '#14111D', borderRadius: 15, padding: 12, marginTop: 10, borderWidth: 1, borderColor: '#8E6B9E' },
   pointsTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   pointsLabel: { color: '#D7C6D7', fontSize: 8, fontWeight: '900', letterSpacing: 1.5 },
   pointsValue: { color: GOLD, fontSize: 22, fontWeight: '900', marginTop: 2 },
@@ -379,14 +407,14 @@ const styles = StyleSheet.create({
   progressFoot: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', marginTop: 6 },
   progressText: { color: MUTED, fontSize: 8 },
   rewardText: { color: '#F1D59B', fontSize: 8, fontWeight: '800' },
-  modePanel: { backgroundColor: '#241D28', borderRadius: 17, padding: 12, marginTop: 10, borderWidth: 1, borderColor: '#655064' },
+  modePanel: { backgroundColor: '#12101B', borderRadius: 17, padding: 13, marginTop: 10, borderWidth: 1.2, borderColor: '#9C794D' },
   sectionTitle: { color: '#E9CC96', fontSize: 11, fontWeight: '900', textAlign: 'center', letterSpacing: 1.7, marginBottom: 10 },
-  modeButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#382B3A', borderWidth: 1, borderColor: '#79624F', borderRadius: 13, padding: 10, marginVertical: 4 },
-  modeIconWrap: { width: 39, height: 39, borderRadius: 12, backgroundColor: '#594457', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#947858' },
+  modeButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#21182B', borderWidth: 1.2, borderColor: '#9A7549', borderRadius: 13, padding: 12, marginVertical: 5, minHeight: 62 },
+  modeIconWrap: { width: 43, height: 43, borderRadius: 13, backgroundColor: '#35203F', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#C49A59' },
   modeIcon: { fontSize: 22 },
   modeCopy: { flex: 1, marginLeft: 10 },
-  modeTitle: { color: CREAM, fontSize: 10, fontWeight: '900', letterSpacing: 0.7 },
-  modeSub: { color: '#D0C0CE', fontSize: 8, marginTop: 4 },
+  modeTitle: { color: '#FFF4E4', fontSize: 11, fontWeight: '900', letterSpacing: 0.7 },
+  modeSub: { color: '#D6C7DE', fontSize: 9, marginTop: 4, lineHeight: 13 },
   chevron: { color: GOLD, fontSize: 24, paddingHorizontal: 5 },
   bottomActions: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 9 },
   smallAction: { flex: 1, borderWidth: 1, borderColor: '#806681', borderRadius: 11, padding: 9, marginHorizontal: 3, alignItems: 'center', backgroundColor: '#302438' },
@@ -397,7 +425,7 @@ const styles = StyleSheet.create({
   bottleChoiceActive: { backgroundColor: '#62485F', borderColor: GOLD },
   bottleChoiceText: { color: CREAM, fontSize: 8, fontWeight: '800' },
   demoFoot: { color: '#BFAFBD', fontSize: 7, textAlign: 'center', marginTop: 7 },
-  instruction: { color: '#D8C8D6', fontSize: 9, lineHeight: 15, textAlign: 'center', marginBottom: 12 },
+  instruction: { color: '#F0E5F0', fontSize: 11, lineHeight: 17, textAlign: 'center', marginBottom: 12, backgroundColor: '#21182B', borderRadius: 10, padding: 11, borderWidth: 1, borderColor: '#60496D' },
   cardsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   card: { width: '31.5%', backgroundColor: '#392C3D', borderWidth: 1, borderColor: '#9B7C58', borderRadius: 12, paddingVertical: 13, alignItems: 'center', marginBottom: 8 },
   cardSelected: { backgroundColor: '#70556F', borderColor: '#F1D29A', borderWidth: 2 },
